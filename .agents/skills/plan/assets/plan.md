@@ -1,0 +1,45 @@
+# Implementation plan — <task title>
+
+- Task ID / plan revision / source revision:
+- Status: DRAFT | READY_FOR_APPROVAL | APPROVED | BLOCKED | SUPERSEDED
+- Requirements / research references:
+- Governing package version, profile, applicable rule IDs, project rules and ADRs:
+- Approval evidence (user/owner, scope, date or message reference; not assumed):
+
+## Objective and scope
+
+## Non-goals
+
+## Current state and evidence
+
+## Proposed design and rationale
+- Contracts / boundaries / data and state changes:
+- Alternatives and trade-offs when material:
+- External ownership / prerequisites:
+- Security, failure modes, operational and rollback/recovery considerations as applicable:
+
+## Acceptance mapping
+| Acceptance ID | Expected behavior | Phase | Verification |
+| --- | --- | --- | --- |
+
+## Phase P1 — <vertical outcome or justified risk reduction>
+- Objective and value:
+- Dependencies / prerequisites:
+- Scope and likely files/symbols:
+- Implementation steps:
+- Acceptance IDs:
+- Required automated checks (command, expected result, environment):
+- Required functional/manual checks (procedure, expected result, environment), or rationale not applicable:
+- Completion gate (all required checks and acceptance conditions):
+
+<!-- Repeat for each phase; remove unused placeholders. -->
+
+## Cross-phase / final regression and quality gates
+
+## Risks, assumptions and outstanding decisions
+
+## Readiness and approval
+- Requirements and design sufficiently clear:
+- Unresolved blockers:
+- Approval required / actual evidence:
+- Allowed local implementation latitude and escalation boundaries:

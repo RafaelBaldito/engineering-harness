@@ -1,0 +1,42 @@
+version: 0.1.0
+kind: quality-gates-example
+working_directory: repository-root
+execution_policy:
+  mode: declarative-only
+  environment: Use approved existing project environment; adapt invocation to CI/pyproject.
+  missing_required: BLOCKED; report, do not install or disable automatically.
+  missing_optional: NOT RUN; report if relevant.
+  evidence:
+  - command
+  - exit_code
+  - status
+  - summary
+  - scope
+  - blocker
+quality_gates:
+  lint:
+    command: ruff check src tests
+    required: true
+  formatting:
+    command: ruff format --check src tests
+    required: true
+  typing:
+    command: mypy src
+    required: true
+  unit_tests:
+    command: pytest -q
+    required: true
+  architecture:
+    command: lint-imports
+    required: false
+  security:
+    command: bandit -r src
+    required: false
+  dependency_audit:
+    command: pip-audit
+    required: false
+notes:
+- Illustrative paths and commands; inspect actual configuration before use.
+- Integration and contract checks may be required by the task even when not listed
+  here.
+- No command executor, installation or CI changes are included.

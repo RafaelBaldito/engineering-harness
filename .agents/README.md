@@ -1,0 +1,49 @@
+# RPI Skills — v1.0.0
+
+Candidate for pilot adoption. Five technology-agnostic Agent Skills for manual, artifact-based software development. Compatible by design with Engineering Rules Package v0.1.0; that package remains separate and is not copied or modified here.
+
+## Instalação e merge (resumo)
+
+1. Extraia o ZIP fora do repositório. Inspecione `git status` e as skills existentes; preserve alterações do usuário. Prefira uma branch de integração criada por você.
+2. Copie ou faça merge de cada diretório em `skills/` para o local de descoberta do seu agente. Para Codex, um local comum é `.agents/skills/` no repositório ou `~/.agents/skills/` para uso pessoal; confirme a configuração/versão do host. Não copie o diretório `skills/` como um nível adicional. Se houver nomes iguais, revise as diferenças; não mantenha duas skills concorrentes sem intenção explícita. Preserve extensões válidas do projeto.
+3. Incorpore apenas a seção necessária de `AGENTS.merge.md` ao `AGENTS.md` existente. Mantenha a configuração de rules, profiles, arquitetura, segurança, CI e aprovações. Não substitua o arquivo inteiro. Se usar `CODEX_HOME`, confira o caminho real do pacote de rules.
+4. Abra uma sessão nova, verifique se as cinco skills aparecem e execute um piloto pequeno. Use `evals/scenarios.md`. Revise `git diff` e os novos arquivos antes de decidir pelo commit/merge. Nenhum script de instalação, commit ou deploy está incluído.
+
+## Manual workflow
+
+Discovery (conditional) → Research → Plan → human approval (when required) → Implement → Review in a fresh session. Invoke each skill explicitly when learning the workflow; do not assume automatic activation or context isolation. No orchestrator, subagent configuration, model configuration or resolver is included. The workflow is adaptable to small tasks without bypassing required gates.
+
+Examples of explicit prompts (Codex-style skill mention, adjust to host):
+
+- `$discovery Clarify this request: <intent>.`
+- `$research Investigate task <id>, using its requirements artifact. Do not edit code.`
+- `$plan Create a phased plan for task <id> from the research; stop for approval.`
+- `$implement Execute only approved phase P1 for task <id>; verify the gate and update execution.md.`
+- In a fresh session: `$review Review task <id> against its approved plan and actual working-tree diff; do not edit code.`
+
+For a trivial authorized fix, use the compact path described in `AGENTS.merge.md`. For a nontrivial project, use the templates and handoff contract below. Explicitly specify the task ID or artifact path rather than assuming a new session knows it.
+
+## Artifacts and context
+
+Prefer the existing project convention; fallback `.rpi/tasks/<task-id>/` if none exists. Do not mix tasks. Use `requirements.md`, `research.md`, `plan.md`, `execution.md`, `review.md` as applicable. Preserve original request pointers, plan revision/approval, baseline and changed scope, selected rule IDs and actual checks. Store only sanitized information; follow project retention and Git policies. Do not overwrite an approved plan without recording the revision and renewed approval for material changes. Avoid duplicating chat transcripts or full source files.
+
+Each skill has a short manifest, instructions, selective references and an artifact template. No runtime Python scripts: the V1 tasks require judgment or already-configured project checks. Adding scripts to enforce behavior is deferred until a real repeated deterministic need is observed.
+
+## Integration with rules
+
+Read the existing `AGENTS.md` for package location and expected version. For Engineering Rules v0.1.0, use `rule-precedence.md`, declared profile, mandatory and phase rules, conditional rules for verified stack/task tags, and relevant knowledge via `rule-index.md`. Discovery has no dedicated phase entry in the existing Python API profile; load its mandatory baseline and applicable research/scope guidance (AGT-001/002) using the index. Project instructions and actual host authority remain binding. If no package is configured, use governing project instructions and disclose the absence; never invent a profile. If a declared mandatory policy is unavailable, block affected work.
+
+## Validation and limitations
+
+See `VALIDATION.md` for actual local checks and `evals/scenarios.md` for the pending behavioral pilot. Prompt instructions are not a deterministic enforcement mechanism. Human approval, host permissions, independent context and real test environments are external prerequisites. No corporate repository was inspected or changed.
+
+## Sources
+
+- Agent Skills specification: https://agentskills.io/specification
+- OpenAI skills: https://developers.openai.com/api/docs/guides/tools-skills
+- OpenAI skill authoring: https://developers.openai.com/plugins/build/skills
+- Codex workflow guidance: https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex
+- HumanLayer phase design: https://docs.humanlayer.com/explanation/workflow-phases
+- HumanLayer context engineering: https://www.hlyr.dev/blog/advanced-context-engineering
+- Superpowers brainstorming (inspiration, not copied): https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md
+- Google review guidance: https://google.github.io/eng-practices/review/reviewer/

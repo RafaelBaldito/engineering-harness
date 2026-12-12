@@ -1,0 +1,52 @@
+project:
+  name: example-api
+  type: api
+package:
+  version: 0.1.0
+  root: ~/.codex/engineering
+profile: profiles/python-api-profile.yaml
+stack:
+  language: python
+  version: '3.13'
+  frameworks:
+  - fastapi
+  - sqlalchemy
+  - pydantic
+  database: postgresql
+  tags:
+  - http-api
+  - fastapi
+  - persistence
+  - sqlalchemy
+  - architecture-boundary
+  - external-io
+  - aws-lambda
+  - aws-s3
+  - aws-rds
+  - testing
+platform:
+  provider: aws
+  runtime: lambda
+  services:
+  - s3
+  - rds
+  - api-gateway
+architecture:
+  status: example
+  style: hexagonal
+  organization: feature-first
+  deployment: example
+execution:
+  concurrency_model: synchronous
+project_rules:
+- docs/architecture/rules.md
+quality_gates: docs/engineering/quality-gates.yaml
+constraints:
+  database_schema: project-defined
+  reference_data: project-defined
+  api_gateway_management: project-defined
+notes:
+- Optional example, not automatically loaded by Codex.
+- Copy only if useful; prefer one canonical source of project facts.
+- Paths are relative to repository root except package.root and package-relative profile.
+  Verify actual environment.

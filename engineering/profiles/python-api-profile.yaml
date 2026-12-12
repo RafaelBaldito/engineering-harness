@@ -1,0 +1,115 @@
+name: python-api
+version: 0.1.0
+kind: engineering-profile
+description: Python APIs; technology and task tags select conditional documents. Paths
+  are relative to the package root.
+mandatory_rules:
+- rules/global/engineering-principles.md
+- rules/global/architecture.md
+- rules/global/code-quality.md
+- rules/global/security.md
+- rules/global/testing.md
+- rules/global/error-handling.md
+- rules/languages/python/typing.md
+- rules/languages/python/language-conventions.md
+- rules/languages/python/code-quality.md
+- rules/languages/python/dependency-management.md
+- rules/agent-engineering/scope-control.md
+phase_rules:
+  research:
+  - rules/agent-engineering/evidence-based-research.md
+  plan:
+  - rules/agent-engineering/planning.md
+  - rules/agent-engineering/evidence-based-research.md
+  implement:
+  - rules/agent-engineering/verification.md
+  review:
+  - rules/agent-engineering/independent-review.md
+  - rules/agent-engineering/verification.md
+conditional_rules:
+  http-api:
+  - rules/global/api-design.md
+  - rules/global/observability.md
+  - rules/languages/python/data-modeling.md
+  fastapi:
+  - rules/frameworks/fastapi.md
+  - rules/global/api-design.md
+  - rules/languages/python/data-modeling.md
+  persistence:
+  - rules/global/data-integrity.md
+  - rules/languages/python/resource-management.md
+  sqlalchemy:
+  - rules/frameworks/sqlalchemy.md
+  - rules/global/data-integrity.md
+  - rules/languages/python/resource-management.md
+  architecture-boundary:
+  - rules/languages/python/protocols.md
+  async-io:
+  - rules/languages/python/async-concurrency.md
+  - rules/languages/python/resource-management.md
+  - rules/global/resilience.md
+  external-io:
+  - rules/global/resilience.md
+  - rules/global/observability.md
+  - rules/languages/python/resource-management.md
+  streaming:
+  - rules/languages/python/iterators-generators.md
+  - rules/languages/python/resource-management.md
+  aws-lambda:
+  - rules/platforms/aws/lambda.md
+  - rules/global/observability.md
+  - rules/global/resilience.md
+  aws-s3:
+  - rules/platforms/aws/lambda.md
+  - rules/global/security.md
+  aws-rds:
+  - rules/platforms/aws/lambda.md
+  - rules/global/data-integrity.md
+  event-driven:
+  - rules/platforms/aws/event-driven.md
+  - rules/global/resilience.md
+  - rules/global/observability.md
+  - rules/global/data-integrity.md
+  testing:
+  - rules/languages/python/testing.md
+  data-modeling:
+  - rules/languages/python/data-modeling.md
+  concurrency:
+  - rules/languages/python/async-concurrency.md
+  - rules/global/data-integrity.md
+  large-data:
+  - rules/languages/python/iterators-generators.md
+  - rules/languages/python/resource-management.md
+  messaging:
+  - rules/platforms/aws/event-driven.md
+  - rules/global/resilience.md
+  - rules/global/observability.md
+  aws-sqs:
+  - rules/platforms/aws/event-driven.md
+  aws-eventbridge:
+  - rules/platforms/aws/event-driven.md
+  aws-sns:
+  - rules/platforms/aws/event-driven.md
+  aws-step-functions:
+  - rules/platforms/aws/event-driven.md
+  aws-ecs:
+  - rules/platforms/aws/event-driven.md
+  quality-gates:
+  - rules/languages/python/testing.md
+  - rules/languages/python/code-quality.md
+  distributed-systems:
+  - rules/global/data-integrity.md
+  - rules/global/resilience.md
+  - rules/global/observability.md
+knowledge_index: rule-index.md
+precedence: rule-precedence.md
+resolution:
+  baseline: Read mandatory rules for every engineering task; also read the relevant
+    phase rules.
+  conditional: Select tags from confirmed stack and affected components; include task-implied
+    tags and prerequisites; consult index for additional applicable rules; deduplicate.
+  review: Use same applicable technical rule IDs as planning/implementation plus review
+    phase rules; re-evaluate omissions.
+  knowledge: Read only relevant knowledge entries for unresolved decisions.
+  missing: Report missing files or unknown applicability; never claim resolved context
+    without reading.
