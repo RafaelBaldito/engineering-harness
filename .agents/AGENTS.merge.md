@@ -13,3 +13,5 @@ Use the installed `discovery`, `research`, `plan`, `implement` and `review` skil
 - Review: inspect actual diff and evidence; prefer a fresh session; do not claim independent review in the implementation context. Report findings, do not edit source.
 
 Scale depth to risk. Trivial authorized changes may use a compact research/plan/verification sequence when project policy allows; never bypass mandatory security, approval, verification or review gates. Do not automatically chain skills or start an orchestration loop. Use the existing approved task-artifact location; otherwise use `.rpi/tasks/<task-id>/` (confirm repository conventions and retention). Keep requirements, research, plan, execution and review artifacts concise, version-aware and safe to share within authorized boundaries. Respect repository-specific phase extensions and quality commands. Do not commit, push, merge or deploy without explicit authorization.
+
+Explicit `$rpi-orchestrate` activates coordinated mode when installed; direct phase invocations remain manual. Preserve human approvals and independent review.

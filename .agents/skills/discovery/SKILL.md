@@ -25,3 +25,6 @@ Original user request, supplied documents, trusted project instructions and avai
 
 ## Exit
 `READY` when problem, scope, observable acceptance and material business constraints are clear enough for Research; otherwise `NEEDS_INPUT`. Deferred technical questions may travel with the brief. Record source pointers and uncertainty. Hand off the brief, not the conversation transcript. Do not automatically run the next skill.
+
+## Coordinated mode
+When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.

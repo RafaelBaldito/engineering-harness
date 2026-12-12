@@ -24,3 +24,6 @@ Read-only with respect to project source, tests and configuration; authorized re
 
 ## Exit
 Report verdict, actual review mode, evidence, findings (or explicitly none found), missing verification, residual risks and diff scope. Use the same severity and verdict conventions as the shared engineering rules package.
+
+## Coordinated mode
+When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.

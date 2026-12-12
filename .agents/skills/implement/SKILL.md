@@ -24,3 +24,6 @@ No unauthorized commits, pushes, deployments, external repository edits, destruc
 
 ## Exit
 `IMPLEMENTED` only when all in-scope required phase and final gates pass with evidence, otherwise `PARTIAL` or `BLOCKED`. Report phase status, baseline and diff scope, tests, deviations, next action. `IMPLEMENTED` means ready for review, not independently approved or deployed.
+
+## Coordinated mode
+When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.

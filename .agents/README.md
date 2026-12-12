@@ -11,7 +11,7 @@ Candidate for pilot adoption. Five technology-agnostic Agent Skills for manual, 
 
 ## Manual workflow
 
-Discovery (conditional) → Research → Plan → human approval (when required) → Implement → Review in a fresh session. Invoke each skill explicitly when learning the workflow; do not assume automatic activation or context isolation. No orchestrator, subagent configuration, model configuration or resolver is included. The workflow is adaptable to small tasks without bypassing required gates.
+Discovery (conditional) → Research → Plan → human approval (when required) → Implement → Review in a fresh session. Invoke each skill explicitly in manual mode; do not assume automatic activation or context isolation. The optional orchestrator and native role profiles are described under Coordinated mode below. The workflow is adaptable to small tasks without bypassing required gates.
 
 Examples of explicit prompts (Codex-style skill mention, adjust to host):
 
@@ -47,3 +47,8 @@ See `VALIDATION.md` for actual local checks and `evals/scenarios.md` for the pen
 - HumanLayer context engineering: https://www.hlyr.dev/blog/advanced-context-engineering
 - Superpowers brainstorming (inspiration, not copied): https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md
 - Google review guidance: https://google.github.io/eng-practices/review/reviewer/
+
+
+## Coordinated mode (Core candidate)
+
+Explicitly invoke `$rpi-orchestrate` to opt in. Direct calls to the five phase skills remain manual. Install the orchestrator in the host skill directory and the four project-local TOML profiles under `.codex/agents/`; open a fresh session and verify host discovery. Agents inherit parent permissions; role restrictions are instructions, not isolated sandboxes. If native roles cannot be discovered or invoked, use separate manual phase sessions and report the missing native evidence. Plan and delivery need actual human approval; review requires a fresh independent context. State and transition requirements are in `skills/rpi-orchestrate/references/contract.md`. Manual checks apply until the separately scoped validator exists. No hooks, validator or retrospective are supplied by Core. Devin support is not verified.

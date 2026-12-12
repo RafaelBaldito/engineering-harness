@@ -1,0 +1,7 @@
+# Handoff 02 — Reliability & Continuous Improvement
+
+Recommended fresh Codex session; reasoning High. Start only after owner accepts Core handoff. Read root AGENTS.md, six design documents and `01-result.md`; inspect actual checkout, changed files and exact Core contract. Do not restart architecture or recreate Core. If state or metadata contract is incompatible, stop affected work and request decision instead of implementing a competing schema.
+
+Implement the read-only validator and narrow native hook script/config (max two production control scripts, two hook registrations), transition checks, bounded correction persistence, sanitized events and recovery checks, retrospective skill and relevant reusable tests/evals. Use actual installed host schema, supported trust workflow and conservative hook coverage. Never grant permissions automatically or bypass host denial. Use existing project gates and standard-library-first tooling. Document what is deterministic, declarative and unsupported. Preserve manual mode and AGT-001. Validate positive and negative fixtures plus actual safe native hook behavior if authorized; report any trust/capability blocker honestly. No unapproved dependencies, external writes or global configuration changes.
+
+Write `docs/design/v2/handoff/02-result.md` with input baseline/Core diff, scoped changes, commands/outcomes, acceptance status, known limits, decisions, fixture locations and integrated pilot steps. Stop for owner review; no commit, push, tag or automatic review dispatch.

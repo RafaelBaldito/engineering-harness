@@ -24,3 +24,6 @@ No application code, deployment, migrations, external edits or speculative abstr
 
 ## Exit
 `READY_FOR_APPROVAL`, `APPROVED` only with actual authorization, or `BLOCKED`. Record plan revision and sources. Stop at the approval/handoff boundary; do not automatically implement.
+
+## Coordinated mode
+When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.
