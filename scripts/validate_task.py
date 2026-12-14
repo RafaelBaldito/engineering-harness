@@ -193,6 +193,7 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
     require(target in allowed, "transition not allowed")
     plan = state["plan"]
     require(isinstance(plan, dict) and type(plan.get("revision")) is int and plan["revision"] >= 0 and isinstance(plan.get("path"), str), "invalid plan")
+    safe_path(task, plan["path"], must_exist=False)
     if plan.get("sha256") is not None:
         require(isinstance(plan["sha256"], str) and HEX.fullmatch(plan["sha256"]) and digest(safe_path(task, plan["path"])) == plan["sha256"], "stale plan digest")
     if state["plan_approval"] is not None:

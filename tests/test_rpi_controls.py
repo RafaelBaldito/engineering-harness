@@ -52,6 +52,21 @@ class ControlsTest(unittest.TestCase):
         with self.assertRaisesRegex(validator.Invalid, "correction budget"):
             validator.validate(self.project, "example", "BLOCKED", [])
 
+    def test_future_plan_path_is_checked_without_digest(self):
+        # A future artifact need not exist, but its path must already be safe.
+        self.state["plan"]["path"] = "future/plan.md"
+        self.save()
+        validator.validate(self.project, "example", "RESEARCH", [])
+        validator.validate(self.project, "example", "BLOCKED", [])
+        for source, target in (("NEW", "RESEARCH"), ("NEW", "BLOCKED"), ("RESEARCH", "PLAN")):
+            for path in ("../outside", "/absolute/plan.md", "C:/outside/plan.md", "future/CON/file.md"):
+                with self.subTest(source=source, target=target, path=path):
+                    self.state["state"] = source
+                    self.state["plan"]["path"] = path
+                    self.save()
+                    with self.assertRaises(validator.Invalid):
+                        validator.validate(self.project, "example", target, [])
+
     def test_malformed_timestamp_is_denied(self):
         self.state["updated_at"] = "yesterday"
         self.save()
