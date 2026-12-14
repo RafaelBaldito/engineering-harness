@@ -251,16 +251,117 @@ class ControlsTest(unittest.TestCase):
         gate = {"schema_version": 1, "confirmed_findings": ["F1"], "review": {"reviewer_id": "reviewer", "reviewer_thread": "thread-r", "implementer_thread": "thread-i", "snapshot_digest": self.state["review_snapshot"]["digest"]}}
         self.write_phase("review.md", "REVIEW", "CHANGES_REQUIRED", gate)
         self.save()
-        with self.assertRaisesRegex(validator.Invalid, "round not persisted"):
+        with self.assertRaisesRegex(validator.Unavailable, "reconciliation"):
             validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
         self.state["correction_rounds"] = 1
         self.state["attempts"] = {"1:F1": 1}
+        self.state["correction_history"] = self.history("F1", [{"mode": "autonomous", "outcome": "PENDING", "review_round": 1, "evidence_ref": "check.md"}])
         self.save()
         validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
         self.state["correction_rounds"] = 3
         self.save()
         with self.assertRaisesRegex(validator.Invalid, "budget"):
             validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+
+    def history(self, item_id, dispatches):
+        plan = self.state["plan"]
+        return {"schema_version": 1, "reconciliation_ref": "check.md", "items": [{"plan_revision": plan["revision"], "plan_path": plan["path"], "plan_digest": plan["sha256"], "id": item_id, "initial_evidence_ref": "check.md", "dispatches": dispatches}]}
+
+    def test_correction_history_budget_and_recovery(self):
+        self.prepare_gates()
+        self.state["state"] = "BLOCKED"
+        self.state["resume_state"] = "IMPLEMENT"
+        self.state["blocker"] = "exhausted"
+        self.state["correction_rounds"] = 2
+        autonomous = lambda outcome, n: {"mode": "autonomous", "outcome": outcome, "review_round": n, "evidence_ref": "check.md"}
+        self.state["correction_history"] = self.history("F1", [])
+        self.state["correction_rounds"] = 0
+        validator.correction_history(self.task, self.state, self.state["plan"])
+        dispatches = self.state["correction_history"]["items"][0]["dispatches"]
+        dispatches.extend([autonomous("FAIL", 1), autonomous("FAIL", 2)])
+        self.state["correction_rounds"] = 2
+        validator.correction_history(self.task, self.state, self.state["plan"])
+        dispatches.append(autonomous("PENDING", None))
+        with self.assertRaisesRegex(validator.Invalid, "exhausted"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+        dispatches.pop()
+        auth = {"task_id": "example", "plan_revision": 1, "plan_digest": self.state["plan"]["sha256"], "id": "F1", "approved_by": "synthetic", "scope": "one dispatch", "timestamp": "2026-01-01T00:00:00Z", "evidence_ref": "approval.md"}
+        dispatches.append({"mode": "owner", "outcome": "PENDING", "review_round": None, "evidence_ref": "check.md", "authorization": auth})
+        before = json.dumps(self.state)
+        validator.correction_history(self.task, self.state, self.state["plan"])
+        self.assertEqual(before, json.dumps(self.state))
+        self.save()
+        with self.assertRaisesRegex(validator.Unavailable, "manual reconciliation"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+        dispatches[-1]["outcome"] = "FAIL"
+        dispatches.append(copy.deepcopy(dispatches[-1]))
+        with self.assertRaisesRegex(validator.Invalid, "reused"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+        dispatches.pop()
+        auth["id"] = "other"
+        with self.assertRaisesRegex(validator.Invalid, "mismatch"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+
+    def test_recovery_transition_and_cross_finding_limits(self):
+        self.prepare_gates()
+        self.state["state"] = "REVIEW"
+        self.state["correction_rounds"] = 2
+        self.state["attempts"] = {"1:F1": 2}
+        review = {"reviewer_id": "reviewer", "reviewer_thread": "r", "implementer_thread": "i", "snapshot_digest": self.state["review_snapshot"]["digest"]}
+        self.write_phase("review.md", "REVIEW", "CHANGES_REQUIRED", {"schema_version": 1, "confirmed_findings": ["F1"], "review": review})
+        auto = lambda outcome, n: {"mode": "autonomous", "outcome": outcome, "review_round": n, "evidence_ref": "check.md"}
+        self.state["correction_history"] = self.history("F1", [auto("FAIL", 1), auto("FAIL", 2)])
+        ds = self.state["correction_history"]["items"][0]["dispatches"]
+        auth = {"task_id": "example", "plan_revision": 1, "plan_digest": self.state["plan"]["sha256"], "id": "F1", "approved_by": "synthetic", "scope": "one dispatch", "timestamp": "2026-01-01T00:00:00Z", "evidence_ref": "approval.md"}
+        ds.append({"mode": "owner", "outcome": "PENDING", "review_round": None, "evidence_ref": "check.md", "authorization": auth})
+        self.save()
+        with self.assertRaisesRegex(validator.Unavailable, "owner recovery"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+        other = self.history("F2", [auto("PENDING", 1)])["items"][0]
+        self.state["correction_history"]["items"].append(other)
+        with self.assertRaises(validator.Invalid):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+        ds[-1]["outcome"] = "FAIL"
+        with self.assertRaisesRegex(validator.Invalid, "duplicate review round"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+        other["dispatches"][0]["review_round"] = None
+        ds[-1]["outcome"] = "UNKNOWN"
+        with self.assertRaisesRegex(validator.Invalid, "unresolved"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+
+    def test_legacy_rounds_cannot_be_omitted_from_reconciliation(self):
+        self.prepare_gates()
+        self.state["state"] = "REVIEW"
+        self.state["correction_rounds"] = 2
+        self.state["attempts"] = {"1:old": 2}
+        self.state["correction_history"] = self.history("F1", [{"mode": "autonomous", "outcome": "PENDING", "review_round": 1, "evidence_ref": "check.md"}])
+        self.save()
+        with self.assertRaisesRegex(validator.Unavailable, "rounds require reconciliation"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+
+    def test_unresolved_outcome_blocks_advancement(self):
+        self.prepare_gates()
+        self.state["correction_rounds"] = 1
+        self.state["attempts"] = {"1:F1": 1}
+        self.state["correction_history"] = self.history("F1", [{"mode": "autonomous", "outcome": "UNKNOWN", "review_round": 1, "evidence_ref": "check.md"}])
+        for state, target, artifact in (("IMPLEMENT", "REVIEW", "execution.md"), ("REVIEW", "AWAITING_DELIVERY_APPROVAL", "review.md")):
+            self.state["state"] = state
+            self.save()
+            with self.assertRaisesRegex(validator.Unavailable, "unresolved correction"):
+                validator.validate(self.project, "example", target, [], artifact, True, "execution.md")
+
+    def test_unresolved_dispatch_and_legacy_history(self):
+        self.prepare_gates()
+        self.state["attempts"] = {"1:unit": 1}  # May be an initial check; no inference.
+        self.state["correction_history"] = self.history("unit", [])
+        self.state["correction_history"].pop("reconciliation_ref")
+        with self.assertRaises(validator.Invalid):
+            validator.correction_history(self.task, self.state, self.state["plan"])
+        self.state["correction_history"]["reconciliation_ref"] = "check.md"
+        ds = self.state["correction_history"]["items"][0]["dispatches"]
+        ds.extend([{"mode": "autonomous", "outcome": "UNKNOWN", "review_round": None, "evidence_ref": "check.md"}, {"mode": "autonomous", "outcome": "PENDING", "review_round": None, "evidence_ref": "check.md"}])
+        with self.assertRaisesRegex(validator.Invalid, "unresolved"):
+            validator.correction_history(self.task, self.state, self.state["plan"])
 
     def test_inconsistent_plan_and_snapshot_bindings(self):
         self.prepare_gates()

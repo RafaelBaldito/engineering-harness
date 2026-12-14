@@ -159,6 +159,72 @@ def check_plan_binding(data, plan):
     require(type(gate.get("plan_revision")) is int and gate["plan_revision"] == plan["revision"] and gate.get("plan_digest") == plan["sha256"], "phase plan binding mismatch")
 
 
+def correction_history(task, state, plan):
+    """Validate reported accounting; evidence is not proof of owner authority."""
+    history = state.get("correction_history")
+    if history is None:
+        return None
+    require(isinstance(history, dict) and history.get("schema_version") == 1 and type(history.get("schema_version")) is int, "invalid correction history")
+    require(isinstance(history.get("items"), list), "invalid correction items")
+    if state["attempts"] or state["correction_rounds"]:
+        safe_path(task, history.get("reconciliation_ref"))
+    seen = set()
+    rounds = set()
+    auth_refs = set()
+    unresolved = False
+    for item in history["items"]:
+        require(isinstance(item, dict), "invalid correction item")
+        revision, item_id, plan_hash = item.get("plan_revision"), item.get("id"), item.get("plan_digest")
+        require(type(revision) is int and revision > 0 and isinstance(item_id, str) and item_id and isinstance(plan_hash, str) and HEX.fullmatch(plan_hash), "invalid correction identity")
+        require(digest(safe_path(task, item.get("plan_path"))) == plan_hash, "correction plan mismatch")
+        if revision == plan["revision"]:
+            require(plan_hash == plan["sha256"] and item["plan_path"] == plan["path"], "correction plan mismatch")
+        require((revision, item_id) not in seen, "duplicate correction item")
+        seen.add((revision, item_id))
+        safe_path(task, item.get("initial_evidence_ref"))
+        dispatches = item.get("dispatches")
+        require(isinstance(dispatches, list), "invalid correction dispatches")
+        failures = 0
+        pending = False
+        item_auth = False
+        item_rounds = set()
+        for dispatch in dispatches:
+            require(isinstance(dispatch, dict) and not pending, "unresolved correction dispatch")
+            mode, outcome = dispatch.get("mode"), dispatch.get("outcome")
+            require(mode in {"autonomous", "owner"} and outcome in {"PENDING", "UNKNOWN", "FAIL", "PASS"}, "invalid correction dispatch")
+            safe_path(task, dispatch.get("evidence_ref"))
+            round_id = dispatch.get("review_round")
+            require(round_id is None or (type(round_id) is int and round_id in (1, 2)), "invalid review round")
+            if mode == "autonomous":
+                require(failures < 2 and not item_auth, "autonomous correction budget exhausted")
+                if round_id is not None:
+                    require(round_id not in item_rounds, "duplicate review round")
+                    item_rounds.add(round_id)
+                    if revision == plan["revision"]:
+                        require(round_id not in rounds, "duplicate review round")
+                        rounds.add(round_id)
+                if outcome == "FAIL":
+                    failures += 1
+            else:
+                if failures < 2:
+                    safe_path(task, dispatch.get("round_exhaustion_ref"))
+                    require(revision != plan["revision"] or state["correction_rounds"] == 2, "owner recovery before exhaustion")
+                auth = dispatch.get("authorization")
+                require(isinstance(auth, dict) and auth.get("task_id") == state["task_id"] and auth.get("plan_revision") == revision and auth.get("plan_digest") == plan_hash and auth.get("id") == item_id, "recovery authorization mismatch")
+                require(all(isinstance(auth.get(k), str) and auth[k] for k in ("approved_by", "scope", "evidence_ref")) and utc(auth.get("timestamp")), "invalid recovery authorization")
+                safe_path(task, auth["evidence_ref"])
+                require(auth["evidence_ref"] not in auth_refs, "reused recovery authorization")
+                auth_refs.add(auth["evidence_ref"])
+                item_auth = True
+            pending = outcome in {"PENDING", "UNKNOWN"}
+            if pending:
+                require(not unresolved, "unresolved correction dispatch")
+                unresolved = True
+    if rounds != set(range(1, state["correction_rounds"] + 1)):
+        raise Unavailable("review rounds require reconciliation")
+    return history
+
+
 def validate(project, task_id, target, extra_rules, artifact=None, rules_resolved=False, execution_artifact=None, finding_id=None, package_root=None, plan_evidence=None):
     require(ID.fullmatch(task_id) is not None and not RESERVED.fullmatch(task_id), "unsafe task ID")
     require(target in STATES, "unknown target state")
@@ -193,6 +259,10 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
     require(target in allowed, "transition not allowed")
     plan = state["plan"]
     require(isinstance(plan, dict) and type(plan.get("revision")) is int and plan["revision"] >= 0 and isinstance(plan.get("path"), str), "invalid plan")
+    history = correction_history(task, state, plan)
+    if history is not None and current != "BLOCKED" and target != "BLOCKED" and not (current == "REVIEW" and target == "IMPLEMENT"):
+        if any(d["outcome"] in {"PENDING", "UNKNOWN"} for item in history["items"] for d in item["dispatches"]):
+            raise Unavailable("unresolved correction dispatch requires reconciliation")
     safe_path(task, plan["path"], must_exist=False)
     if plan.get("sha256") is not None:
         require(isinstance(plan["sha256"], str) and HEX.fullmatch(plan["sha256"]) and digest(safe_path(task, plan["path"])) == plan["sha256"], "stale plan digest")
@@ -251,9 +321,14 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
             require(phase["status"] == "CHANGES_REQUIRED" and isinstance(finding_id, str) and finding_id, "confirmed finding required")
             findings = gate_data(phase).get("confirmed_findings")
             require(isinstance(findings, list) and finding_id in findings, "finding not confirmed")
+            if history is None:
+                raise Unavailable("correction history requires reconciliation")
+            item = next((x for x in history["items"] if x["id"] == finding_id and x["plan_revision"] == plan["revision"]), None)
+            require(item is not None and item["dispatches"] and item["dispatches"][-1]["outcome"] == "PENDING", "correction dispatch not persisted")
+            if item["dispatches"][-1]["mode"] == "owner":
+                raise Unavailable("owner recovery requires manual reconciliation")
+            require(item["dispatches"][-1]["mode"] == "owner" or item["dispatches"][-1]["review_round"] is not None, "review round not persisted")
             require(1 <= state["correction_rounds"] <= 2, "correction round not persisted")
-            attempts = state["attempts"].get(f"{plan['revision']}:{finding_id}")
-            require(type(attempts) is int and 1 <= attempts <= 2, "correction attempt not persisted")
         else:
             require(phase["status"] == "APPROVE", "review not ready")
         if execution_artifact is None:
