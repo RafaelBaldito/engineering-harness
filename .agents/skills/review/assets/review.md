@@ -1,5 +1,6 @@
 # Review — <task title>
 
+<!-- Coordinated mode: include Core RPI metadata v1 and gate_evidence with plan binding, observed review identity and snapshot digest. -->
 - Task ID / requirements / approved plan revision:
 - Review mode: INDEPENDENT_CONTEXT | SELF_REVIEW | UNKNOWN
 - Verdict: APPROVE | CHANGES_REQUIRED | INCOMPLETE

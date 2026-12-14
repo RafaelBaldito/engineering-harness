@@ -16,9 +16,33 @@ Approval objects have `plan_revision` (integer; null for delivery), `digest` (lo
 
 At the start of each phase artifact include exactly one fenced `json` block preceded by `RPI metadata v1`. If an already-approved immutable artifact predates this contract, preserve its bytes and put its phase metadata in a task-relative `<artifact-stem>-evidence.md` sidecar that identifies the artifact and its SHA-256; validate both. New plans must include metadata before approval. It contains `{schema_version: 1, task_id, phase, status, package_version, profile, expected_rules, read_rules, exclusions, missing_rules, evidence}`. Strings for task_id, phase, status, package_version; profile is string or null. Rule lists contain unique IDs; `read_rules` is an array of `{id,path,obligation}`; exclusions is an array of `{id,reason}`; missing_rules is an array of IDs; evidence is an array of task-relative paths or concise observations. Expected IDs must be independently resolved against the current index/profile and actual facts, not blindly trusted from metadata. Every expected mandatory and phase ID must appear in read_rules with existing package-relative path; missing required rules block. Conditional selections and exclusions need rationale in the artifact. This is reported-read evidence, not proof of cognitive reading. Existing human-readable templates remain authoritative; metadata indexes evidence rather than duplicating detailed reports.
 
+### Versioned gate evidence
+
+New coordinated phase metadata retains `schema_version: 1` and adds `gate_evidence`, itself an object with `schema_version: 1`. A ready PLAN supplies `required_checks`, a nonempty unique list of stable check IDs from the approved plan. IMPLEMENT and REVIEW include `plan_revision` and `plan_digest` binding the evidence to the exact approved plan. IMPLEMENT supplies `checks`, an array of objects `{id,status,evidence_ref}` where status is PASS, FAIL, BLOCKED or NOT_RUN and `evidence_ref` is a task-relative existing file. All required IDs must have PASS; include actual outcomes in the human-readable execution report. REVIEW supplies `review: {reviewer_id,reviewer_thread,implementer_thread,snapshot_digest}` with nonempty observed identifiers, distinct threads and the exact review snapshot digest. For CHANGES_REQUIRED add `confirmed_findings`, a list of confirmed finding IDs. Missing identities must be reported as unknown and cannot satisfy this structured gate. Persist the correction round and `<plan revision>:<finding ID>` attempt before dispatch, never exceed two; every corrected snapshot needs a fresh review. These are reports and consistency checks, not proof of identity, review quality, check truth, complete scope, authorization or cognitive rule reading.
+
+Preserve existing approved plan bytes and their digests. Legacy artifacts without this evidence are not considered successful. For an approved immutable plan, a separate task-relative metadata sidecar may provide the reported evidence only when it includes `artifact_path` and `artifact_sha256` matching the immutable plan, and its required check IDs faithfully identify checks already required by that approved plan; assess that equivalence manually. Missing facts cannot be manufactured. A material change requires a new revision and actual approval. The coordinator independently resolves phase rules and supplies all selected conditional IDs as repeated `--expected-rule` inputs with `--rules-resolved`; this is a reported selection, not automatic rule discovery. Read the package and validate file paths. Each phase's selected rules must still be checked manually, including the earlier plan and implementation artifacts.
+
+Illustrative `gate_evidence` values (digests and identifiers are synthetic):
+
+```json
+{"schema_version": 1, "required_checks": ["unit"]}
+```
+
+```json
+{"schema_version": 1, "plan_revision": 1, "plan_digest": "<approved-plan-sha256>", "checks": [{"id": "unit", "status": "PASS", "evidence_ref": "check-evidence.md"}]}
+```
+
+```json
+{"schema_version": 1, "plan_revision": 1, "plan_digest": "<approved-plan-sha256>", "review": {"reviewer_id": "<observed-role>", "reviewer_thread": "<observed-review-thread>", "implementer_thread": "<observed-implementation-thread>", "snapshot_digest": "<manifest-sha256>"}, "confirmed_findings": []}
+```
+
+Replace placeholders only with observed values; these fragments are not complete metadata blocks or authorization.
+
 ## Events
 
 Append one JSON object per line for phase entry/exit, approval, blocker, correction dispatch or resume. Required keys: `schema_version`, `timestamp`, `task_id`, `event`, `phase`, `attempt`, `status`, `agent_role`, `model`, `reasoning_effort`, `evidence_ref`, `unknown_reason`. `phase`, `attempt`, `model`, `reasoning_effort`, `evidence_ref`, `unknown_reason` may be null. Unknown metrics must not be invented; optional duration and token values require actual measurement or an explicitly labeled estimation method. No raw prompts, commands, outputs, transcripts or secrets in events.
+
+When available, add `configured_model`, `configured_reasoning_effort`, `thread_id`, `parent_thread_id` and measured `input_tokens` and `output_tokens` as optional fields. Existing `model` and `reasoning_effort` mean observed values, not configured defaults. For unavailable values use null and explain in `unknown_reason`; do not copy a configured value into an observed field. Record the native role identity actually observed, and treat a name in a profile as configuration rather than proof of the loaded profile. Record context-size observations and handoff decisions in the phase evidence without copying prompts or transcripts.
 
 ## Transitions and checks
 
@@ -26,4 +50,4 @@ Append one JSON object per line for phase entry/exit, approval, blocker, correct
 
 ## Reliability interface
 
-Future read-only validator: `python scripts/validate_task.py --project-root <path> --task-id <id> --transition <target>`; exit 0 eligible from available data, 1 contract violation, 2 malformed input/unavailable prerequisite. It must not write, run shell, access network or claim truth/identity/semantic correctness. Check schema, safe paths, transitions, approvals, rule evidence, gate outcomes, retry limits and scoped snapshot freshness. Hooks, if supported and opted in, are narrow guardrails only and never grant permission; log only sanitized metadata. Core applies checks manually; no validator or hooks exist yet. See the design package for detailed boundaries and deferred reliability work.
+Read-only validator: `python scripts/validate_task.py --project-root <path> --task-id <id> --transition <target> --rules-resolved --phase-artifact <path> [--expected-rule <id> ...] [--execution-artifact <path>] [--finding-id <id>]`; exit 0 structurally eligible from supplied records, 1 detected contract violation, 2 malformed input or unavailable prerequisite. Use `--plan-evidence <sidecar>` for a digest-bound plan metadata sidecar; at the plan gate, also pass that sidecar as `--phase-artifact`. At review and delivery supply the execution artifact as well. A correction supplies the finding ID after recording its round and attempt. NEW to RESEARCH and transitions to BLOCKED do not require phase metadata. Repeated increments and BLOCKED recovery return unavailable and require manual reconciliation. A zero exit does not authorize progress or establish truth, identity, completeness, semantic review quality or cognitive rule compliance. Continue all manual checks and human approval gates. It does not write, run shell or access network. Hooks, if trusted and opted in, are narrow guardrails only and never grant permission; they log only sanitized metadata. See the WP02 result for tested scope and limitations.

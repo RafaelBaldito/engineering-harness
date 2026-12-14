@@ -1,5 +1,6 @@
 # Execution — <task title>
 
+<!-- Coordinated mode: include Core RPI metadata v1 and gate_evidence with plan binding and actual check statuses/evidence. -->
 - Task ID / approved plan path and revision / approval evidence:
 - Status: IMPLEMENTED | PARTIAL | BLOCKED
 - Baseline revision and pre-existing working-tree changes:
