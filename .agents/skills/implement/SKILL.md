@@ -29,3 +29,6 @@ No unauthorized commits, pushes, deployments, external repository edits, destruc
 When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.
 
 For coordinated implementation, report every approved required check ID, actual status and task-relative evidence in the Core contract's versioned gate evidence. Missing results are not passes.
+
+
+For coordinated protocol v2, record each required check using the Core contract: pre/post input manifests, declared outputs selected before execution, actual result, and final review snapshot binding. Changed inputs, stale output or unavailable evidence block the affected gate; scope and actual execution remain manual assessments.

@@ -18,7 +18,10 @@
   "current_phase": null,
   "correction_rounds": 0,
   "attempts": {},
-  "correction_history": {"schema_version": 1, "items": []},
+  "correction_history": {
+    "schema_version": 1,
+    "items": []
+  },
   "review_snapshot": null,
   "last_transition": {
     "from": "PLAN",
@@ -27,5 +30,6 @@
   },
   "resume_state": null,
   "blocker": null,
-  "next_action": "Obtain actual plan approval; fixture digest is synthetic"
+  "next_action": "Obtain actual plan approval; fixture digest is synthetic",
+  "evidence_protocol": 2
 }

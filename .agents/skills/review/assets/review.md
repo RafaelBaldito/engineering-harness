@@ -33,3 +33,6 @@
 - Findings blocking approval:
 - Review independence limitation (if any):
 - No merge/deploy authorization implied:
+
+
+For coordinated v2, report observed dispatch provenance, the checked input/output evidence and snapshot binding, semantic scope assessment, missing host evidence and limitations specified in the Core contract.

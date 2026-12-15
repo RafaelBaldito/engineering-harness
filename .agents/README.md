@@ -17,7 +17,7 @@ Merge these paths from the candidate into the consumer, preserving their relativ
 - `.agents/skills/rpi-orchestrate/`: explicitly invoked coordinated mode and its contract, references and assets. `.agents/skills/rpi-retrospective/` is an explicitly invoked retrospective, not an automatic phase.
 - `.codex/agents/rpi-researcher.toml`, `.codex/agents/rpi-planner.toml`, `.codex/agents/rpi-implementer.toml`, `.codex/agents/rpi-reviewer.toml`: optional native roles for coordinated mode.
 - `.agents/README.md`, `.agents/AGENTS.merge.md`, `.agents/VALIDATION.md`, and `.agents/evals/`: installation and manual workflow guidance referenced here.
-- `scripts/validate_task.py`: optional read-only structural validator. Python 3.13.15 has been tested historically; no minimum or wider version support is established.
+- `scripts/validate_task.py` and `scripts/rpi_snapshot.py`: install together from the same candidate revision in `scripts/`; the latter supplies protocol v2 snapshot capture and verification. The validator is read-only. A missing or incompatible helper makes v2 unavailable. Historical standalone validators retain v1 semantics. Python 3.13.15 has been tested historically; no minimum or wider version support is established.
 - Optional, separately trusted hooks: `scripts/rpi_hook.py` and `.codex/hooks.json`. Read the hook limitations below before opting in.
 - An independently installed Engineering Rules package, including its manifest, index and rules. If outside the consumer project, supply its actual absolute path using `--package-root <external-package-path>` to the validator and configure project instructions to identify it. The package is not copied by the skills.
 

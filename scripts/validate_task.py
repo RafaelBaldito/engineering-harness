@@ -2,6 +2,7 @@
 """Read-only, fail-closed checks for the RPI v1 task contract."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 from datetime import datetime
@@ -42,6 +43,22 @@ def safe_path(root, value, must_exist=True):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def bounded_digest(path, limit=256 * 1024 * 1024):
+    """Hash a v2 output file with the snapshot helper's per-file bound."""
+    value = hashlib.sha256()
+    total = 0
+    with path.open("rb") as stream:
+        while True:
+            chunk = stream.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > limit:
+                raise Unavailable("output size limit exceeded")
+            value.update(chunk)
+    return value.hexdigest()
 
 
 def utc(value):
@@ -91,7 +108,12 @@ def metadata(path, task_id, package_root, required):
     return data
 
 
-def check_snapshot(project, task, snapshot):
+def check_snapshot(project, task, snapshot, protocol=1):
+    if protocol == 2:
+        require(isinstance(snapshot, dict) and isinstance(snapshot.get("baseline_revision"), str), "invalid snapshot")
+        obj = v2_manifest(project, task, snapshot.get("manifest_path"), snapshot.get("digest"))
+        require(obj["kind"] == "review", "invalid review manifest kind")
+        return
     require(isinstance(snapshot, dict) and isinstance(snapshot.get("baseline_revision"), str), "invalid snapshot")
     manifest_path = safe_path(task, snapshot.get("manifest_path"))
     require(HEX.fullmatch(str(snapshot.get("digest"))) and digest(manifest_path) == snapshot["digest"], "stale manifest")
@@ -117,6 +139,113 @@ def approval(task, value, revision, expected):
     require(utc(value["timestamp"]), "invalid approval timestamp")
     safe_path(task, value["evidence_ref"])
 
+
+
+def helper():
+    path = Path(__file__).with_name("rpi_snapshot.py")
+    if not path.is_file():
+        raise Unavailable("v2 snapshot helper unavailable")
+    try:
+        spec = importlib.util.spec_from_file_location("rpi_snapshot", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        if getattr(module, "API_VERSION", None) != 2 or not all(callable(getattr(module, name, None)) for name in ("load_manifest", "path_for")) or not all(isinstance(getattr(module, name, None), type) and issubclass(getattr(module, name), Exception) for name in ("Invalid", "Unavailable")):
+            raise Unavailable("v2 snapshot helper incompatible")
+        return module
+    except (ImportError, OSError, AttributeError, SyntaxError) as exc:
+        raise Unavailable("v2 snapshot helper unavailable or incompatible") from exc
+
+
+def v2_file(task, ref, expected):
+    path = safe_path(task, ref)
+    with path.open("rb") as stream:
+        raw = stream.read(4 * 1024 * 1024 + 1)
+    if len(raw) > 4 * 1024 * 1024:
+        raise Unavailable("evidence size limit exceeded")
+    require(isinstance(expected, str) and HEX.fullmatch(expected) and hashlib.sha256(raw).hexdigest() == expected, "evidence digest mismatch")
+    try:
+        value = json.loads(raw)
+    except (ValueError, UnicodeError) as exc:
+        raise Unavailable("malformed evidence") from exc
+    return value
+
+
+def v2_approval(task, value, task_id, kind, revision, expected, finding=None):
+    record = v2_file(task, value.get("evidence_ref"), value.get("evidence_sha256"))
+    keys = {"schema_version", "kind", "task_id", "plan_revision", "digest", "scope", "finding_id", "presented_at", "decided_at", "approved_by", "decision", "source_kind", "source", "presentation"}
+    require(isinstance(record, dict) and set(record) == keys and type(record["schema_version"]) is int and record["schema_version"] == 2, "invalid approval evidence")
+    require(record["task_id"] == task_id and record["kind"] == kind and record["plan_revision"] == revision and record["digest"] == expected and record["finding_id"] == finding, "approval evidence binding mismatch")
+    require(record["scope"] == value["scope"] and record["approved_by"] == value["approved_by"] and record["decided_at"] == value["timestamp"], "approval evidence field mismatch")
+    require(record["decision"] == "APPROVE" and record["source_kind"] in {"observed_message", "host_reference"} and all(isinstance(record[k], str) and record[k] for k in ("source", "presentation")), "invalid approval source")
+    require(utc(record["presented_at"]) and utc(record["decided_at"]) and datetime.fromisoformat(record["presented_at"].replace("Z", "+00:00")) <= datetime.fromisoformat(record["decided_at"].replace("Z", "+00:00")), "invalid approval chronology")
+
+
+def v2_manifest(project, task, ref, expected, current=True):
+    mod = helper()
+    try:
+        return mod.load_manifest(project, mod.path_for(task, ref), expected, current)
+    except mod.Invalid as exc:
+        raise Invalid(str(exc)) from exc
+    except (mod.Unavailable, OSError) as exc:
+        raise Unavailable(str(exc)) from exc
+
+
+def v2_review(task, data, state):
+    review = gate_data(data)["review"]
+    record = v2_file(task, review["provenance_ref"], review["provenance_sha256"])
+    keys = {"schema_version", "task_id", "plan_revision", "plan_digest", "snapshot_digest", "implementer", "reviewer", "parent_thread", "dispatch_source", "context_mode", "dispatched_at", "result_source", "unknown_reason"}
+    require(isinstance(record, dict) and set(record) == keys and type(record["schema_version"]) is int and record["schema_version"] == 2, "invalid review provenance")
+    require(record["task_id"] == state["task_id"] and record["plan_revision"] == state["plan"]["revision"] and record["plan_digest"] == state["plan"]["sha256"] and record["snapshot_digest"] == state["review_snapshot"]["digest"], "review provenance binding mismatch")
+    for role, key in (("reviewer", "reviewer_thread"), ("implementer", "implementer_thread")):
+        item = record[role]
+        require(isinstance(item, dict) and set(item) == {"thread", "source"} and item["thread"] == review[key] and isinstance(item["source"], str) and item["source"], "invalid provenance identity")
+    require(record["context_mode"] in {"fresh", "minimal", "unknown"}, "invalid context mode")
+    for key in ("parent_thread", "dispatch_source", "result_source", "unknown_reason"):
+        require(record[key] is None or isinstance(record[key], str) and record[key], "invalid provenance source")
+    require(record["dispatched_at"] is None or utc(record["dispatched_at"]), "invalid dispatch time")
+    if record["context_mode"] == "unknown" or any(record[k] is None for k in ("parent_thread", "dispatch_source", "dispatched_at", "result_source")):
+        require(isinstance(record["unknown_reason"], str) and record["unknown_reason"], "unknown provenance reason required")
+
+
+def v2_checks(project, task, data, required, state):
+    checks = gate_data(data).get("checks")
+    require(isinstance(checks, list), "invalid check results")
+    seen = set()
+    snapshot = state["review_snapshot"]
+    review = v2_manifest(project, task, snapshot["manifest_path"], snapshot["digest"])
+    require(review["kind"] == "review", "invalid review manifest kind")
+    for check in checks:
+        require(isinstance(check, dict) and set(check) == {"id", "status", "evidence_ref", "evidence_sha256"}, "invalid v2 check")
+        require(isinstance(check["id"], str) and check["id"] and check["id"] not in seen and check["status"] in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}, "invalid check status or ID")
+        seen.add(check["id"])
+        rec = v2_file(task, check["evidence_ref"], check["evidence_sha256"])
+        keys = {"schema_version", "task_id", "check_id", "plan_revision", "plan_digest", "result", "command_or_scenario", "started_at", "ended_at", "exit_code", "pre_manifest_ref", "pre_manifest_sha256", "post_manifest_ref", "post_manifest_sha256", "declared_outputs", "review_manifest_sha256", "output_ref", "output_sha256", "limitations"}
+        require(isinstance(rec, dict) and set(rec) == keys and type(rec["schema_version"]) is int and rec["schema_version"] == 2, "invalid check evidence")
+        require(rec["task_id"] == state["task_id"] and rec["check_id"] == check["id"] and rec["result"] == check["status"] and rec["plan_revision"] == state["plan"]["revision"] and rec["plan_digest"] == state["plan"]["sha256"], "check evidence binding mismatch")
+        require(isinstance(rec["command_or_scenario"], str) and rec["command_or_scenario"] and isinstance(rec["limitations"], str) and rec["limitations"], "invalid check description")
+        require((rec["output_ref"] is None) == (rec["output_sha256"] is None), "invalid output reference")
+        if rec["output_ref"] is not None:
+            output = safe_path(task, rec["output_ref"])
+            require(isinstance(rec["output_sha256"], str) and HEX.fullmatch(rec["output_sha256"]) and bounded_digest(output) == rec["output_sha256"], "check output mismatch")
+        if check["status"] != "PASS":
+            continue
+        require(rec["exit_code"] is None or type(rec["exit_code"]) is int and rec["exit_code"] == 0, "invalid passing exit code")
+        require(utc(rec["started_at"]) and utc(rec["ended_at"]) and datetime.fromisoformat(rec["started_at"].replace("Z", "+00:00")) <= datetime.fromisoformat(rec["ended_at"].replace("Z", "+00:00")), "invalid check chronology")
+        require(rec["review_manifest_sha256"] == snapshot["digest"], "check review binding mismatch")
+        pre = v2_manifest(project, task, rec["pre_manifest_ref"], rec["pre_manifest_sha256"], False)
+        post = v2_manifest(project, task, rec["post_manifest_ref"], rec["post_manifest_sha256"])
+        require(pre["kind"] == post["kind"] == "inputs", "invalid check manifest kind")
+        before = {x["path"]: x for x in pre["files"]}
+        after = {x["path"]: x for x in post["files"]}
+        outputs = rec["declared_outputs"]
+        require(isinstance(outputs, list) and all(isinstance(x, str) for x in outputs) and outputs == sorted(set(outputs)) and set(outputs) <= before.keys() and before.keys() == after.keys(), "invalid declared outputs")
+        require(all(before[k] == after[k] for k in before if k not in outputs), "check inputs changed")
+        for entry in review["files"]:
+            require(entry["path"] in after, "review path missing from inputs")
+            actual = after[entry["path"]]
+            require((actual["status"] == "absent" and entry["status"] == "deleted") or (actual["status"] == "present" and entry["status"] != "deleted" and actual["sha256"] == entry["sha256"]), "check snapshot file mismatch")
+    require(required <= seen, "missing required check")
+    require(all(x["status"] == "PASS" for x in checks if x["id"] in required), "required check did not pass")
 
 def gate_data(data):
     gate = data.get("gate_evidence")
@@ -146,9 +275,9 @@ def check_results(task, data, required):
     require(all(found[key] == "PASS" for key in required), "required check did not pass")
 
 
-def check_review(data, snapshot):
+def check_review(data, snapshot, protocol=1):
     review = gate_data(data).get("review")
-    require(isinstance(review, dict) and set(review) == {"reviewer_id", "reviewer_thread", "implementer_thread", "snapshot_digest"}, "invalid review identity")
+    require(isinstance(review, dict) and set(review) == {"reviewer_id", "reviewer_thread", "implementer_thread", "snapshot_digest"} | ({"provenance_ref", "provenance_sha256"} if protocol == 2 else set()), "invalid review identity")
     require(all(isinstance(review[key], str) and review[key] for key in review), "missing review identity")
     require(review["reviewer_thread"] != review["implementer_thread"], "review thread is not independent")
     require(review["snapshot_digest"] == snapshot["digest"], "review snapshot mismatch")
@@ -213,6 +342,8 @@ def correction_history(task, state, plan):
                 require(isinstance(auth, dict) and auth.get("task_id") == state["task_id"] and auth.get("plan_revision") == revision and auth.get("plan_digest") == plan_hash and auth.get("id") == item_id, "recovery authorization mismatch")
                 require(all(isinstance(auth.get(k), str) and auth[k] for k in ("approved_by", "scope", "evidence_ref")) and utc(auth.get("timestamp")), "invalid recovery authorization")
                 safe_path(task, auth["evidence_ref"])
+                if state.get("evidence_protocol") == 2:
+                    v2_approval(task, auth, state["task_id"], "recovery", revision, plan_hash, item_id)
                 require(auth["evidence_ref"] not in auth_refs, "reused recovery authorization")
                 auth_refs.add(auth["evidence_ref"])
                 item_auth = True
@@ -236,6 +367,8 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
     state = read_json(safe_path(task, "state.json"))
     required = {"schema_version", "task_id", "state", "updated_at", "request_ref", "baseline", "plan", "plan_approval", "delivery_approval", "current_phase", "correction_rounds", "attempts", "review_snapshot", "last_transition", "resume_state", "blocker", "next_action"}
     require(isinstance(state, dict) and required <= state.keys() and type(state["schema_version"]) is int and state["schema_version"] == 1 and state["task_id"] == task_id and state["state"] in STATES, "invalid state schema or identity")
+    protocol = state.get("evidence_protocol", 1)
+    require(type(protocol) is int and protocol in {1, 2} and ("evidence_protocol" not in state or protocol == 2), "invalid evidence protocol")
     for key in ("updated_at", "request_ref", "next_action"):
         require(isinstance(state[key], str) and state[key], "invalid state field")
     require(utc(state["updated_at"]), "invalid state timestamp")
@@ -269,9 +402,13 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
     if state["plan_approval"] is not None:
         require(plan.get("sha256") is not None, "approval without plan digest")
         approval(task, state["plan_approval"], plan["revision"], plan["sha256"])
+        if protocol == 2:
+            v2_approval(task, state["plan_approval"], task_id, "plan", plan["revision"], plan["sha256"])
     if target in {"IMPLEMENT", "REVIEW", "AWAITING_DELIVERY_APPROVAL", "COMPLETE"}:
         require(plan.get("sha256") is not None and plan["revision"] > 0, "plan digest unavailable")
         approval(task, state["plan_approval"], plan["revision"], plan["sha256"])
+        if protocol == 2:
+            v2_approval(task, state["plan_approval"], task_id, "plan", plan["revision"], plan["sha256"])
     if target in {"AWAITING_PLAN_APPROVAL", "IMPLEMENT", "REVIEW", "AWAITING_DELIVERY_APPROVAL", "COMPLETE"}:
         require(plan.get("sha256") is not None, "plan digest unavailable")
         plan_path = safe_path(task, plan["path"])
@@ -282,16 +419,20 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
         require(plan_data["phase"] == "PLAN" and plan_data["status"] == "READY_FOR_APPROVAL", "plan not ready")
         checks = required_checks(plan_data)
     if state["review_snapshot"] is not None:
-        check_snapshot(project, task, state["review_snapshot"])
+        check_snapshot(project, task, state["review_snapshot"], protocol)
         require(state["review_snapshot"]["baseline_revision"] == state["baseline"]["revision"], "snapshot baseline mismatch")
     if state["delivery_approval"] is not None:
         require(state["review_snapshot"] is not None, "delivery approval without snapshot")
         approval(task, state["delivery_approval"], None, state["review_snapshot"]["digest"])
+        if protocol == 2:
+            v2_approval(task, state["delivery_approval"], task_id, "delivery", None, state["review_snapshot"]["digest"])
     if target in {"REVIEW", "AWAITING_DELIVERY_APPROVAL", "COMPLETE"}:
         require(state["review_snapshot"] is not None, "missing review snapshot")
     if target == "COMPLETE":
         require(state["review_snapshot"] is not None, "missing review snapshot")
         approval(task, state["delivery_approval"], None, state["review_snapshot"]["digest"])
+        if protocol == 2:
+            v2_approval(task, state["delivery_approval"], task_id, "delivery", None, state["review_snapshot"]["digest"])
     if target == "BLOCKED":
         return
     if current == "BLOCKED" or (current == "IMPLEMENT" and target == "IMPLEMENT"):
@@ -312,11 +453,16 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
     elif current == "IMPLEMENT":
         require(phase["status"] == "IMPLEMENTED", "implementation not ready")
         check_plan_binding(phase, plan)
-        check_results(task, phase, checks)
+        if protocol == 2:
+            v2_checks(project, task, phase, checks, state)
+        else:
+            check_results(task, phase, checks)
     elif current in {"REVIEW", "AWAITING_DELIVERY_APPROVAL"}:
         require(state["review_snapshot"] is not None, "review not ready")
         check_plan_binding(phase, plan)
-        check_review(phase, state["review_snapshot"])
+        check_review(phase, state["review_snapshot"], protocol)
+        if protocol == 2:
+            v2_review(task, phase, state)
         if target == "IMPLEMENT":
             require(phase["status"] == "CHANGES_REQUIRED" and isinstance(finding_id, str) and finding_id, "confirmed finding required")
             findings = gate_data(phase).get("confirmed_findings")
@@ -336,7 +482,19 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
         execution = metadata(safe_path(task, execution_artifact), task_id, package, BASE_RULES)
         require(execution["phase"] == "IMPLEMENT" and execution["status"] == "IMPLEMENTED", "implementation not ready")
         check_plan_binding(execution, plan)
-        check_results(task, execution, checks)
+        if protocol == 2 and target != "IMPLEMENT":
+            v2_checks(project, task, execution, checks, state)
+        elif protocol == 2:
+            entries = gate_data(execution).get("checks")
+            require(isinstance(entries, list), "invalid check results")
+            legacy_entries = []
+            for entry in entries:
+                require(isinstance(entry, dict) and set(entry) == {"id", "status", "evidence_ref", "evidence_sha256"}, "invalid v2 check")
+                v2_file(task, entry["evidence_ref"], entry["evidence_sha256"])
+                legacy_entries.append({k: entry[k] for k in ("id", "status", "evidence_ref")})
+            check_results(task, {"gate_evidence": {"schema_version": 1, "checks": legacy_entries}}, checks)
+        else:
+            check_results(task, execution, checks)
 
 
 def main():

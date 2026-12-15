@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -478,6 +480,182 @@ class ControlsTest(unittest.TestCase):
         write()
         with self.assertRaisesRegex(validator.Invalid, "sidecar binding"):
             validator.validate(self.project, "example", "IMPLEMENT", [], "plan-r1-evidence.md", True, plan_evidence="plan-r1-evidence.md")
+
+
+    def test_v2_supported_transition_uses_bound_evidence(self):
+        self.prepare_gates()
+        self.state["evidence_protocol"] = 2
+        mod = validator.helper()
+        raw = mod.canonical({"schema_version": 2, "kind": "review", "files": [{"path": "source.txt", "status": "modified", "sha256": hashlib.sha256(b"one").hexdigest(), "preexisting": False}]})
+        (self.task / "snapshot-v2.json").write_bytes(raw)
+        snap = hashlib.sha256(raw).hexdigest()
+        self.state["review_snapshot"] = {"baseline_revision": "base", "manifest_path": "snapshot-v2.json", "digest": snap}
+        plan_hash = self.state["plan"]["sha256"]
+        def approval(kind, revision, dig):
+            rec = {"schema_version": 2, "kind": kind, "task_id": "example", "plan_revision": revision, "digest": dig, "scope": "fixture", "finding_id": None, "presented_at": "2026-01-01T00:00:00Z", "decided_at": "2026-01-01T00:00:00Z", "approved_by": "synthetic", "decision": "APPROVE", "source_kind": "observed_message", "source": "synthetic", "presentation": "fixture"}
+            name = kind + "-approval.json"
+            (self.task / name).write_text(json.dumps(rec), encoding="utf-8")
+            return {"plan_revision": revision, "digest": dig, "approved_by": "synthetic", "scope": "fixture", "timestamp": rec["decided_at"], "evidence_ref": name, "evidence_sha256": hashlib.sha256((self.task / name).read_bytes()).hexdigest()}
+        self.state["plan_approval"] = approval("plan", 1, plan_hash)
+        self.state["delivery_approval"] = approval("delivery", None, snap)
+        inputs = mod.canonical({"schema_version": 2, "kind": "inputs", "files": [{"path": "source.txt", "status": "present", "sha256": hashlib.sha256(b"one").hexdigest()}]})
+        (self.task / "inputs.json").write_bytes(inputs)
+        inp_hash = hashlib.sha256(inputs).hexdigest()
+        check = {"schema_version": 2, "task_id": "example", "check_id": "unit", "plan_revision": 1, "plan_digest": plan_hash, "result": "PASS", "command_or_scenario": "synthetic", "started_at": "2026-01-01T00:00:00Z", "ended_at": "2026-01-01T00:00:01Z", "exit_code": 0, "pre_manifest_ref": "inputs.json", "pre_manifest_sha256": inp_hash, "post_manifest_ref": "inputs.json", "post_manifest_sha256": inp_hash, "declared_outputs": [], "review_manifest_sha256": snap, "output_ref": None, "output_sha256": None, "limitations": "synthetic"}
+        (self.task / "check.json").write_text(json.dumps(check), encoding="utf-8")
+        entry = {"id": "unit", "status": "PASS", "evidence_ref": "check.json", "evidence_sha256": hashlib.sha256((self.task / "check.json").read_bytes()).hexdigest()}
+        self.write_phase("execution.md", "IMPLEMENT", "IMPLEMENTED", {"schema_version": 1, "checks": [entry]})
+        provenance = {"schema_version": 2, "task_id": "example", "plan_revision": 1, "plan_digest": plan_hash, "snapshot_digest": snap, "implementer": {"thread": "i", "source": "synthetic"}, "reviewer": {"thread": "r", "source": "synthetic"}, "parent_thread": "parent", "dispatch_source": "synthetic", "context_mode": "fresh", "dispatched_at": "2026-01-01T00:00:00Z", "result_source": "synthetic", "unknown_reason": None}
+        (self.task / "prov.json").write_text(json.dumps(provenance), encoding="utf-8")
+        review = {"reviewer_id": "reviewer", "reviewer_thread": "r", "implementer_thread": "i", "snapshot_digest": snap, "provenance_ref": "prov.json", "provenance_sha256": hashlib.sha256((self.task / "prov.json").read_bytes()).hexdigest()}
+        self.write_phase("review.md", "REVIEW", "APPROVE", {"schema_version": 1, "review": review})
+        for source, target, artifact in (("AWAITING_PLAN_APPROVAL", "IMPLEMENT", "plan-r1.md"), ("IMPLEMENT", "REVIEW", "execution.md"), ("REVIEW", "AWAITING_DELIVERY_APPROVAL", "review.md"), ("AWAITING_DELIVERY_APPROVAL", "COMPLETE", "review.md")):
+            self.state["state"] = source
+            self.save()
+            validator.validate(self.project, "example", target, [], artifact, True, "execution.md")
+        self.state["state"] = "REVIEW"
+        self.state["correction_rounds"] = 1
+        self.state["correction_history"] = {"schema_version": 1, "reconciliation_ref": "check.json", "items": [{"plan_revision": 1, "plan_path": "plan-r1.md", "plan_digest": plan_hash, "id": "F1", "initial_evidence_ref": "check.json", "dispatches": [{"mode": "autonomous", "outcome": "PENDING", "review_round": 1, "evidence_ref": "check.json"}]}]}
+        self.write_phase("review.md", "REVIEW", "CHANGES_REQUIRED", {"schema_version": 1, "review": review, "confirmed_findings": ["F1"]})
+        self.save()
+        validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+        entry["status"] = "FAIL"
+        self.write_phase("execution.md", "IMPLEMENT", "IMPLEMENTED", {"schema_version": 1, "checks": [entry]})
+        with self.assertRaisesRegex(validator.Invalid, "did not pass"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "review.md", True, "execution.md", "F1")
+        (self.project / "source.txt").write_text("changed", encoding="utf-8")
+        self.state["state"] = "AWAITING_DELIVERY_APPROVAL"
+        self.state["correction_history"] = None
+        self.state["correction_rounds"] = 0
+        self.save()
+        with self.assertRaises(validator.Invalid):
+            validator.validate(self.project, "example", "COMPLETE", [], "review.md", True, "execution.md")
+
+
+class ProvenanceV2Test(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.project = Path(self.tmp.name).resolve()
+        self.task = self.project / ".rpi" / "tasks" / "example"
+        self.task.mkdir(parents=True)
+        self.mod = validator.helper()
+
+    def save_json(self, name, value):
+        path = self.task / name
+        path.write_bytes(json.dumps(value, sort_keys=True).encode())
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def manifest(self, name, kind, entries):
+        raw = self.mod.canonical({"schema_version": 2, "kind": kind, "files": entries})
+        (self.task / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    def test_canonical_vector_and_path_rejection(self):
+        obj = {"schema_version": 2, "kind": "inputs", "files": [{"path": "a.txt", "status": "absent", "sha256": None}]}
+        expected = b'{"files":[{"path":"a.txt","sha256":null,"status":"absent"}],"kind":"inputs","schema_version":2}\n'
+        self.assertEqual(self.mod.canonical(obj), expected)
+        path = self.task / "manifest.json"
+        path.write_bytes(expected)
+        h = hashlib.sha256(expected).hexdigest()
+        self.mod.load_manifest(self.project, path, h)
+        for bad in ("../a", "a//b", "CON.txt", "a/./b", "a\\b"):
+            with self.subTest(path=bad), self.assertRaises(self.mod.Invalid):
+                self.mod.path_for(self.project, bad)
+        (self.project / "a.txt").write_bytes(b"changed")
+        with self.assertRaises(self.mod.Invalid):
+            self.mod.load_manifest(self.project, path, h)
+
+    def test_approval_exact_binding_and_tampering(self):
+        rec = {"schema_version": 2, "kind": "plan", "task_id": "example", "plan_revision": 1, "digest": "a" * 64, "scope": "fixture", "finding_id": None, "presented_at": "2026-01-01T00:00:00Z", "decided_at": "2026-01-01T00:01:00Z", "approved_by": "synthetic", "decision": "APPROVE", "source_kind": "observed_message", "source": "synthetic", "presentation": "fixture"}
+        h = self.save_json("approval.json", rec)
+        approval = {"scope": "fixture", "approved_by": "synthetic", "timestamp": rec["decided_at"], "evidence_ref": "approval.json", "evidence_sha256": h}
+        validator.v2_approval(self.task, approval, "example", "plan", 1, "a" * 64)
+        with self.assertRaises(validator.Invalid):
+            validator.v2_approval(self.task, approval, "example", "plan", 2, "a" * 64)
+        approval["scope"] = "other"
+        with self.assertRaises(validator.Invalid):
+            validator.v2_approval(self.task, approval, "example", "plan", 1, "a" * 64)
+        (self.task / "approval.json").write_text("{}", encoding="utf-8")
+        with self.assertRaises(validator.Invalid):
+            validator.v2_approval(self.task, approval, "example", "plan", 1, "a" * 64)
+
+    def test_recovery_authorization_scope_and_finding(self):
+        rec = {"schema_version": 2, "kind": "recovery", "task_id": "example", "plan_revision": 1, "digest": "a" * 64, "scope": "one dispatch", "finding_id": "F1", "presented_at": "2026-01-01T00:00:00Z", "decided_at": "2026-01-01T00:01:00Z", "approved_by": "synthetic", "decision": "APPROVE", "source_kind": "observed_message", "source": "synthetic", "presentation": "fixture"}
+        value = {"scope": "one dispatch", "approved_by": "synthetic", "timestamp": rec["decided_at"], "evidence_ref": "recovery.json", "evidence_sha256": self.save_json("recovery.json", rec)}
+        validator.v2_approval(self.task, value, "example", "recovery", 1, "a" * 64, "F1")
+        with self.assertRaises(validator.Invalid):
+            validator.v2_approval(self.task, value, "example", "recovery", 1, "a" * 64, "F2")
+        value["evidence_ref"] = "missing.json"
+        with self.assertRaises(validator.Unavailable):
+            validator.v2_approval(self.task, value, "example", "recovery", 1, "a" * 64, "F1")
+
+    def test_multiple_checks_generated_output_and_freshness(self):
+        (self.project / "source.txt").write_bytes(b"source")
+        (self.project / "generated.txt").write_bytes(b"generated")
+        src = hashlib.sha256(b"source").hexdigest()
+        gen = hashlib.sha256(b"generated").hexdigest()
+        review_entries = [{"path": "generated.txt", "status": "added", "sha256": gen, "preexisting": False}, {"path": "source.txt", "status": "modified", "sha256": src, "preexisting": False}]
+        review_digest = self.manifest("review.json", "review", review_entries)
+        before = [{"path": "generated.txt", "status": "absent", "sha256": None}, {"path": "source.txt", "status": "present", "sha256": src}]
+        after = [{"path": "generated.txt", "status": "present", "sha256": gen}, {"path": "source.txt", "status": "present", "sha256": src}]
+        pre = self.manifest("pre.json", "inputs", before)
+        post = self.manifest("post.json", "inputs", after)
+        state = {"task_id": "example", "plan": {"revision": 1, "sha256": "a" * 64}, "review_snapshot": {"manifest_path": "review.json", "digest": review_digest}}
+        checks = []
+        for name, before_ref, before_hash, outputs in (("producer", "pre.json", pre, ["generated.txt"]), ("consumer", "post.json", post, [])):
+            rec = {"schema_version": 2, "task_id": "example", "check_id": name, "plan_revision": 1, "plan_digest": "a" * 64, "result": "PASS", "command_or_scenario": "synthetic", "started_at": "2026-01-01T00:00:00Z", "ended_at": "2026-01-01T00:01:00Z", "exit_code": 0, "pre_manifest_ref": before_ref, "pre_manifest_sha256": before_hash, "post_manifest_ref": "post.json", "post_manifest_sha256": post, "declared_outputs": outputs, "review_manifest_sha256": review_digest, "output_ref": None, "output_sha256": None, "limitations": "synthetic"}
+            evidence_hash = self.save_json(name + ".json", rec)
+            checks.append({"id": name, "status": "PASS", "evidence_ref": name + ".json", "evidence_sha256": evidence_hash})
+        data = {"gate_evidence": {"schema_version": 1, "checks": checks}}
+        validator.v2_checks(self.project, self.task, data, {"producer", "consumer"}, state)
+        record = json.loads((self.task / "producer.json").read_bytes())
+        record["declared_outputs"] = []
+        checks[0]["evidence_sha256"] = self.save_json("producer.json", record)
+        with self.assertRaisesRegex(validator.Invalid, "inputs changed"):
+            validator.v2_checks(self.project, self.task, data, {"producer", "consumer"}, state)
+        record["declared_outputs"] = ["generated.txt"]
+        checks[0]["evidence_sha256"] = self.save_json("producer.json", record)
+        (self.project / "generated.txt").write_bytes(b"stale")
+        with self.assertRaises(validator.Invalid):
+            validator.v2_checks(self.project, self.task, data, {"producer", "consumer"}, state)
+
+    def test_v2_output_hash_is_bounded_and_chunked(self):
+        output = self.task / "large.bin"
+        output.write_bytes(b"0123456789")
+        expected = hashlib.sha256(b"0123456789").hexdigest()
+        self.assertEqual(validator.bounded_digest(output, limit=10), expected)
+        with self.assertRaisesRegex(validator.Unavailable, "output size limit"):
+            validator.bounded_digest(output, limit=9)
+
+    def test_snapshot_capture_reports_created_partial_output(self):
+        source = self.project / "source.txt"
+        source.write_bytes(b"source")
+        (self.task / "scope.json").write_text(json.dumps([{"path": "source.txt", "status": "present"}]), encoding="utf-8")
+        snapshot_path = ROOT / "scripts" / "rpi_snapshot.py"
+        snapshot_spec = importlib.util.spec_from_file_location("rpi_snapshot_capture_test", snapshot_path)
+        capture = importlib.util.module_from_spec(snapshot_spec)
+        snapshot_spec.loader.exec_module(capture)
+        argv = ["capture", "--project-root", str(self.project), "--task-root", str(self.task), "--kind", "inputs", "--scope", "scope.json", "--output", "partial.json"]
+        with mock.patch.object(capture, "load_manifest", side_effect=capture.Unavailable("injected verification failure")), mock.patch.object(sys, "argv", [str(snapshot_path), *argv]), mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            self.assertEqual(capture.main(), 2)
+        self.assertTrue((self.task / "partial.json").exists())
+        self.assertIn("partial.json", stderr.getvalue())
+        self.assertIn("reconcile or remove", stderr.getvalue())
+
+
+    def test_review_provenance_binding(self):
+        review = {"reviewer_id": "r", "reviewer_thread": "r-thread", "implementer_thread": "i-thread", "snapshot_digest": "b" * 64, "provenance_ref": "prov.json"}
+        rec = {"schema_version": 2, "task_id": "example", "plan_revision": 1, "plan_digest": "a" * 64, "snapshot_digest": "b" * 64, "implementer": {"thread": "i-thread", "source": "synthetic"}, "reviewer": {"thread": "r-thread", "source": "synthetic"}, "parent_thread": None, "dispatch_source": None, "context_mode": "unknown", "dispatched_at": None, "result_source": None, "unknown_reason": "fixture"}
+        review["provenance_sha256"] = self.save_json("prov.json", rec)
+        data = {"gate_evidence": {"schema_version": 1, "review": review}}
+        state = {"task_id": "example", "plan": {"revision": 1, "sha256": "a" * 64}, "review_snapshot": {"digest": "b" * 64}}
+        validator.check_review(data, state["review_snapshot"], 2)
+        validator.v2_review(self.task, data, state)
+        rec["reviewer"]["thread"] = "wrong"
+        review["provenance_sha256"] = self.save_json("prov.json", rec)
+        with self.assertRaises(validator.Invalid):
+            validator.v2_review(self.task, data, state)
 
 
 if __name__ == "__main__":

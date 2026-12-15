@@ -37,3 +37,6 @@
 - Requirements, plan, execution and relevant code/test paths:
 - Next phase or blocker:
 - Independent review pending / separately recorded:
+
+
+For coordinated v2, retain each check evidence and pre/post manifest references, declared outputs, actual result and final review snapshot digest as specified in the Core contract. Preserve unavailable and redacted evidence limitations.

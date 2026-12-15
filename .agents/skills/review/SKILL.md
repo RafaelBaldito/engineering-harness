@@ -29,3 +29,6 @@ Report verdict, actual review mode, evidence, findings (or explicitly none found
 When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.
 
 For coordinated review, provide the Core contract's versioned review identity and snapshot binding, and confirmed finding IDs when changes are required. If identity or independent context is unobserved, report unknown and do not claim the gate passed.
+
+
+For coordinated protocol v2, inspect the dispatch provenance and each required check's pre/post evidence, declared output classification and binding to the actual review snapshot. A matching hash or distinct reported handle does not prove authority, completeness, execution or independent judgment; report missing evidence and limitations.
