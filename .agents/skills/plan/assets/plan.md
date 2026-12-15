@@ -20,8 +20,16 @@
 - Security, failure modes, operational and rollback/recovery considerations as applicable:
 
 ## Acceptance mapping
-| Acceptance ID | Expected behavior | Phase | Verification |
+| Source requirement / constraint | Acceptance ID and expected behavior | Phase | Verification |
 | --- | --- | --- | --- |
+
+Record material exclusions, contradictions or changes and their disposition or owner question.
+
+## Material decisions and obligations (when applicable)
+- Decision; relevant rule IDs and precise MUST/MUST NOT references; compliance evidence or authorized resolution; unresolved questions:
+- Exception authority, affected obligations, scope, retained controls and evidence, if applicable:
+
+Use concise prose or rows proportional to risk; a compact low-risk plan need not duplicate rule text or use a full matrix.
 
 ## Phase P1 — <vertical outcome or justified risk reduction>
 - Objective and value:
@@ -42,5 +50,6 @@
 ## Readiness and approval
 - Requirements and design sufficiently clear:
 - Unresolved blockers:
+- Requirements and applicable mandatory obligations reconciled, including overlapping rules:
 - Approval required / actual evidence:
 - Allowed local implementation latitude and escalation boundaries:
