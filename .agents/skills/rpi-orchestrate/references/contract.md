@@ -38,6 +38,10 @@ Illustrative `gate_evidence` values (digests and identifiers are synthetic):
 
 Replace placeholders only with observed values; these fragments are not complete metadata blocks or authorization.
 
+### Identity provenance
+
+Record the source and meaning of observed identifiers. A host canonical agent or context handle can identify distinct contexts where that host exposes and distinguishes them; it is not necessarily a native runtime session UUID, and no universal handle format is assumed. A user attestation of a fresh session is operator evidence, not an identity API. Record unavailable UUIDs, observed model, reasoning effort and usage as unknown rather than inferring them from configuration. Distinct handles and matching hashes do not alone prove independent judgment, clean-room context, or absence of replay. The coordinator and reviewer assess context provenance and independence; the validator only checks supplied identifiers structurally.
+
 ## Correction accounting and owner recovery
 
 An initial check failure is not a correction. A correction is a dispatched in-scope change addressing a failed check or confirmed finding. Record the initial check in existing execution evidence; persist each correction dispatch before execution and its outcome afterward. Two unsuccessful autonomous corrections for the same plan revision and gate/finding exhaust that budget; the separate two autonomous reviewer-driven rounds per approved plan also remain. A PENDING or UNKNOWN dispatch must be reconciled before any further dispatch. Never reset either budget on resume. A successful correction requires the relevant checks and, for findings, fresh independent review.

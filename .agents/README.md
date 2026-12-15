@@ -9,6 +9,20 @@ Candidate for pilot adoption. Five technology-agnostic Agent Skills for manual, 
 3. Incorpore apenas a seção necessária de `AGENTS.merge.md` ao `AGENTS.md` existente. Mantenha a configuração de rules, profiles, arquitetura, segurança, CI e aprovações. Não substitua o arquivo inteiro. Se usar `CODEX_HOME`, confira o caminho real do pacote de rules.
 4. Abra uma sessão nova, verifique se as cinco skills aparecem e execute um piloto pequeno. Use `evals/scenarios.md`. Revise `git diff` e os novos arquivos antes de decidir pelo commit/merge. Nenhum script de instalação, commit ou deploy está incluído.
 
+## V2 installation manifest
+
+Merge these paths from the candidate into the consumer, preserving their relative locations and existing project work:
+
+- `.agents/skills/discovery/`, `.agents/skills/research/`, `.agents/skills/plan/`, `.agents/skills/implement/`, and `.agents/skills/review/`: the five manual phase skills, including each directory's references and assets.
+- `.agents/skills/rpi-orchestrate/`: explicitly invoked coordinated mode and its contract, references and assets. `.agents/skills/rpi-retrospective/` is an explicitly invoked retrospective, not an automatic phase.
+- `.codex/agents/rpi-researcher.toml`, `.codex/agents/rpi-planner.toml`, `.codex/agents/rpi-implementer.toml`, `.codex/agents/rpi-reviewer.toml`: optional native roles for coordinated mode.
+- `.agents/README.md`, `.agents/AGENTS.merge.md`, `.agents/VALIDATION.md`, and `.agents/evals/`: installation and manual workflow guidance referenced here.
+- `scripts/validate_task.py`: optional read-only structural validator. Python 3.13.15 has been tested historically; no minimum or wider version support is established.
+- Optional, separately trusted hooks: `scripts/rpi_hook.py` and `.codex/hooks.json`. Read the hook limitations below before opting in.
+- An independently installed Engineering Rules package, including its manifest, index and rules. If outside the consumer project, supply its actual absolute path using `--package-root <external-package-path>` to the validator and configure project instructions to identify it. The package is not copied by the skills.
+
+After merging, start a fresh host session and check discovery of the installed skills and four role names. Discovery alone does not establish invocation or loaded bytes. If native roles cannot be discovered or invoked, use separate manual phase sessions and report the missing evidence. The validator and hook use the Python standard library; the hook additionally requires Git on PATH. Neither installs dependencies or grants authority. Review copied files and project-specific instructions before use.
+
 ## Manual workflow
 
 Discovery (conditional) → Research → Plan → human approval (when required) → Implement → Review in a fresh session. Invoke each skill explicitly in manual mode; do not assume automatic activation or context isolation. The optional orchestrator and native role profiles are described under Coordinated mode below. The workflow is adaptable to small tasks without bypassing required gates.
@@ -27,7 +41,7 @@ For a trivial authorized fix, use the compact path described in `AGENTS.merge.md
 
 Prefer the existing project convention; fallback `.rpi/tasks/<task-id>/` if none exists. Do not mix tasks. Use `requirements.md`, `research.md`, `plan.md`, `execution.md`, `review.md` as applicable. Preserve original request pointers, plan revision/approval, baseline and changed scope, selected rule IDs and actual checks. Store only sanitized information; follow project retention and Git policies. Do not overwrite an approved plan without recording the revision and renewed approval for material changes. Avoid duplicating chat transcripts or full source files.
 
-Each skill has a short manifest, instructions, selective references and an artifact template. No runtime Python scripts: the V1 tasks require judgment or already-configured project checks. Adding scripts to enforce behavior is deferred until a real repeated deterministic need is observed.
+Each skill has a manifest, instructions, selective references and an artifact template. The V2 candidate also includes the read-only validator and optional hook script described below; neither replaces judgment or configured project checks.
 
 ## Integration with rules
 

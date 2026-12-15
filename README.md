@@ -6,4 +6,6 @@ The repository release is **1.0.0**. Component labels remain RPI Skills **1.0.0 
 
 The `.agents/` directory includes reusable skill evaluations, templates and validation; `engineering/` contains rules, knowledge, examples, profiles, references and its manifest. The [skill validation](.agents/VALIDATION.md) and [rules validation](engineering/VALIDATION.md) record the local smoke test and its limitations. Corporate parity, Devin permission behavior and prior Git history remain unverified. The owner confirmed the rights needed to publish the remaining content. The repository is distributed under the [MIT License](LICENSE).
 
+For the V2 candidate installation manifest, external package option and manual fallback, see the [skills installation instructions](.agents/README.md#v2-installation-manifest).
+
 Do not commit, push, merge or deploy without authorization.

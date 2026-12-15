@@ -389,6 +389,76 @@ class ControlsTest(unittest.TestCase):
         (self.project / "source.txt").write_text("changed", encoding="utf-8")
         self.assertEqual(subprocess.run(base + ["--rules-resolved"], capture_output=True).returncode, 1)
 
+    def test_state_schema_rejects_missing_fields_wrong_identity_and_types(self):
+        baseline = copy.deepcopy(self.state)
+        for change in (lambda s: s.pop("next_action"),
+                       lambda s: s.update(schema_version=True),
+                       lambda s: s.update(task_id="other"),
+                       lambda s: s.update(attempts={"1:F1": True}),
+                       lambda s: s.update(last_transition={"from": "NEW", "to": "PLAN", "evidence_ref": "request.md"})):
+            with self.subTest(change=change):
+                self.state = copy.deepcopy(baseline)
+                change(self.state)
+                self.save()
+                with self.assertRaises(validator.Invalid):
+                    validator.validate(self.project, "example", "BLOCKED", [])
+
+    def test_snapshot_manifest_rejects_duplicate_and_unsafe_entries(self):
+        (self.project / "source.txt").write_text("one", encoding="utf-8")
+        entry = {"path": "source.txt", "status": "modified", "sha256": hashlib.sha256(b"one").hexdigest(), "preexisting": False}
+        manifest_path = self.task / "snapshot.json"
+        for entries in ([entry, entry], [dict(entry, path="../outside")], [dict(entry, preexisting="false")]):
+            with self.subTest(entries=entries):
+                raw = json.dumps({"schema_version": 1, "files": entries}).encode()
+                manifest_path.write_bytes(raw)
+                snapshot = {"baseline_revision": "base", "manifest_path": "snapshot.json", "digest": hashlib.sha256(raw).hexdigest()}
+                with self.assertRaises(validator.Invalid):
+                    validator.check_snapshot(self.project, self.task, snapshot)
+
+    def test_snapshot_deleted_file_must_be_absent(self):
+        source = self.project / "source.txt"
+        source.write_text("one", encoding="utf-8")
+        entry = {"path": "source.txt", "status": "deleted", "sha256": None, "preexisting": False}
+        raw = json.dumps({"schema_version": 1, "files": [entry]}).encode()
+        (self.task / "snapshot.json").write_bytes(raw)
+        snapshot = {"baseline_revision": "base", "manifest_path": "snapshot.json", "digest": hashlib.sha256(raw).hexdigest()}
+        with self.assertRaisesRegex(validator.Invalid, "deleted file present"):
+            validator.check_snapshot(self.project, self.task, snapshot)
+        source.unlink()
+        validator.check_snapshot(self.project, self.task, snapshot)
+
+    def test_duplicate_check_and_missing_evidence_are_rejected(self):
+        self.prepare_gates()
+        self.state["state"] = "IMPLEMENT"
+        self.save()
+        check = {"id": "unit", "status": "PASS", "evidence_ref": "check.md"}
+        self.write_phase("execution.md", "IMPLEMENT", "IMPLEMENTED", {"schema_version": 1, "checks": [check, check]})
+        with self.assertRaisesRegex(validator.Invalid, "duplicate"):
+            validator.validate(self.project, "example", "REVIEW", [], "execution.md", True)
+        check["evidence_ref"] = "missing.md"
+        self.write_phase("execution.md", "IMPLEMENT", "IMPLEMENTED", {"schema_version": 1, "checks": [check]})
+        with self.assertRaises(validator.Unavailable):
+            validator.validate(self.project, "example", "REVIEW", [], "execution.md", True)
+
+    def test_mismatched_approval_revision_is_denied(self):
+        self.prepare_gates()
+        self.state["state"] = "AWAITING_PLAN_APPROVAL"
+        self.state["plan_approval"]["plan_revision"] = 2
+        self.save()
+        with self.assertRaisesRegex(validator.Invalid, "approval"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "plan-r1.md", True)
+
+    def test_blocked_resume_and_repeated_increment_are_unavailable(self):
+        self.prepare_gates()
+        self.state.update(state="BLOCKED", resume_state="IMPLEMENT", blocker="requires reconciliation")
+        self.save()
+        with self.assertRaisesRegex(validator.Unavailable, "manual reconciliation"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "execution.md", True)
+        self.state.update(state="IMPLEMENT", resume_state=None, blocker=None)
+        self.save()
+        with self.assertRaisesRegex(validator.Unavailable, "manual reconciliation"):
+            validator.validate(self.project, "example", "IMPLEMENT", [], "execution.md", True)
+
     def test_immutable_plan_sidecar_is_digest_bound(self):
         self.prepare_gates()
         plan = self.task / "plan-r1.md"
