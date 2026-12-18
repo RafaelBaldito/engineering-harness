@@ -1,0 +1,5 @@
+﻿# WP02 completion
+
+The owner accepted the documentation-only three-file snapshot SHA-256 `901308636aa37687721c2fe6886b4813b6224a9cf6af61538be9671d10a318f1` after independent review. Plan revision 1 SHA-256 is `99bd291745a9208e769fc1a60c91c1787fc81ac98b671633f1a375c967dd1683`. This acceptance is documentary; operational worktree readiness and parallel execution are not established. B14/B20 definitions remain unresolved. Associate the incomplete review handoff and recovery with B22 and the digest reproducibility discrepancy and correction with B23, pending backlog reconciliation. Original review and addendum preserve those events.
+
+Engineering Rules 0.1.0 candidate: AGT-001–005 and ENG-001–006, ENG-008 apply to this documentation and evidence scope; no Python API profile. No new tests were run. Publication preparation and private archive inventory and hashes were verified. Publication requires separate Git authority.

@@ -38,3 +38,7 @@ No parallel implementation, worktrees, dynamic routing/classifiers, multi-agent 
 - Codex native subagents: https://developers.openai.com/codex/subagents — custom agents and thread behavior; verify local installed version and configuration schema.
 - Codex hooks: https://developers.openai.com/codex/hooks — trust, event coverage and denial behavior; errors/timeouts can fail open, coverage is incomplete. No claim of runtime validation in this design.
 - Prior design decisions and pilot issues supplied by conversation history; corporate parity and exact corporate source are unverified. No third-party implementation text imported by this package.
+
+## WP02 workspace foundation clarification
+
+Subject to the existing approval and review gates, WP02 may document workspace identity, task custody and delivery boundaries using existing contracts. This preparatory clarification does not enable parallel implementation, cross-worktree orchestration or automatic Git actions; D04, D12 and the sequential single-writer operating assumptions remain in force. Worktree integration and parallel execution require separate future authorization and evidence.
