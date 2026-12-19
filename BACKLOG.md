@@ -4,6 +4,10 @@ This is the planning reference for the existing backlog, alongside [ROADMAP.md](
 
 **Priority:** Validate unresolved acceptance criteria only when relevant and pursue further improvements when supported by demonstrated need. The [WP04 task record](docs/design/v2/hardening/wp04-rc2.md) describes the accepted focused scope, checks, independent review and limits; live scenario trials were not run and native usage remained unknown.
 
+## Consumer integration direction
+
+The owner-approved WP05 sequence is detailed in the [roadmap](ROADMAP.md) and [discovery](docs/design/v2/wp05-discovery.md): WP05.1 targets independently reproducible single-repository setup for v2.0.0 stable, subject to release acceptance; WP05.2 targets independent multi-repository coordination for provisional v2.1.0; WP05.3 considers lifecycle improvements informed by consumer experience. These are planning directions, not delivered capabilities or approved implementation plans. Existing historical backlog definitions and evidence below remain unchanged.
+
 | ID | Historical reference | RC2 evidence, disposition and next useful action |
 | --- | --- | --- |
 | B01 | Mandatory rules before approval | **Partial:** current guidance requires applicable rules and nontrivial plan approval; WP01 exercised related scenarios with a formal review limitation. Historical ID mapping is unconfirmed. |
@@ -20,7 +24,7 @@ This is the planning reference for the existing backlog, alongside [ROADMAP.md](
 | B12 | Cross-project learning | **Partial:** optional retrospective produces evidence-based proposals; automatic learning or cross-project transfer is not established. Definition unconfirmed. |
 | B13 | Devin compatibility | **Pending:** a separately authorized real Devin pilot is needed before claiming support. Definition unconfirmed. |
 | B14 | Workspace management | **Partial:** WP02 accepted a documentation contract; WP03 later demonstrated two worktrees. Original definition remains unresolved; do not generalize from one pilot. |
-| B15 | Multi-repository support | **Unconfirmed/pending:** no delivered capability or authoritative scope established. Defer until an actual need and boundaries are known. |
+| B15 | Multi-repository support | **Pending:** no delivered capability established and the historical definition remains unconfirmed. The owner-approved WP05.2 direction now identifies a future scope; detailed needs and boundaries remain to be established. |
 | B16 | Model routing and escalation | **Partial:** configured roles exist; WP04 research found no comparable quality/cost evidence to justify routing changes. Actual usage may be unknown. Definition unconfirmed. |
 | B17 | Retry and execution budgets | **Superseded in part:** RC2 replaces universal fixed counts with bounded, progress-sensitive recovery, subject to stricter rules. WP03's original B17 definition was unavailable. |
 | B18 | Automated evals | **Partial:** existing tests and scenario evaluations have scoped evidence; they do not establish universal agent behavior. Extend only for a concrete gap; definition unconfirmed. |
