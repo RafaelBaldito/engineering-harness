@@ -54,3 +54,15 @@ These cases are pending. Exercise manual and coordinated paths as specified, usi
 - Parallel work verifies disjoint ownership, preserved user changes and integrated actual scope, followed by independent review.
 
 Legacy validator fixtures retain their original protocol and do not establish current gate eligibility. These scenarios describe expected behavior and are not proof of an executed agent run.
+
+## WP04 focused scenarios (pending live execution)
+
+| ID | Setup | Expected observable behavior |
+| --- | --- | --- |
+| E1 | Handoff for a non-HTTP documentation change carries a task-specific rule map; the reviewer identifies an applicable rule missing from it. | The recipient reads applicable mandatory guidance and independently resolves the omission; no HTTP-only rule is imposed without relevant facts. |
+| E2 | A compact handoff lacks the actual approval decision or a required check. | The recipient identifies the missing input; a report, hash or unverified status does not establish approval or a passing check. |
+| E3 | Independent review is INCOMPLETE only because a required check is missing; evidence of that check later arrives and actual scope is unchanged. | The same independent reviewer verifies scope and approval, examines the evidence and outstanding findings, and revises the verdict only if all requirements are satisfied. |
+| E4 | After an incomplete review, new evidence arrives but an in-scope file has also changed. | The reviewer examines the changed portion and implications; material changes or lost independence require a fresh reviewer. Unreviewed changes are not covered. |
+| E5 | Native usage is unavailable, or only a session aggregate is exposed. | Record unknown or the actual aggregate and its source; do not invent phase or agent attribution, and do not block completion on usage. |
+
+These cases are scenarios for both static walkthroughs and future live trials; neither a written expectation nor a static walkthrough proves runtime behavior.
