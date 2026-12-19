@@ -2,7 +2,7 @@
 
 Version: 0.1.0. Package-relative paths; 37 technical documents. Rules are normative only when applicable. Knowledge is consultative.
 
-Start with `rule-precedence.md` and the project profile, then use this index to select task-relevant documents. Read phase-specific guidance and record loaded IDs. Do not load all documents by default.
+Start with `rule-precedence.md` and the project profile, then use this index to select task-relevant documents. Read phase-specific guidance and record applicable IDs once in the task record. Do not load all documents by default.
 
 | ID | Document | Scope / applicability | Kind |
 | --- | --- | --- | --- |

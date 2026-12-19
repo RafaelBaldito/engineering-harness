@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased - consolidated workflow
+
+- Added lightweight and nontrivial paths, compact records, bounded progress-based recovery and independent reviewer follow-up. Legacy controls remain available only for existing tasks.
+
+
 ## Unreleased ? reconstructed V1 reconciliation
 
 - Clarified existing implementation verification guidance to reference AGT-001 for approved isolated validation and to record environment and evidence in the existing execution artifact. No historical validation-handoff file was supplied.

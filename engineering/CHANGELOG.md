@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - consolidated workflow
+
+- Clarified task-level rule recording in the index. Mandatory rules, precedence and package version remain unchanged.
+
 ## Unreleased - reconstructed V1 reconciliation
 
 - Removed project-specific examples and references from the candidate for public release; generic rules and reusable examples remain.

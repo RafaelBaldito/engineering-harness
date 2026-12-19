@@ -1,17 +1,9 @@
-# RPI integration snippet — merge, do not replace existing AGENTS.md
+# Engineering workflow integration snippet
 
-Copy the section below into the appropriate existing global or repository `AGENTS.md` only if equivalent instructions are not already present. Reconcile rather than append duplicate policies. Do not install this file as a second AGENTS instruction file.
+Merge the following only where equivalent instructions are absent. Reconcile trusted host and project policy; do not replace existing AGENTS instructions.
 
-## Engineering workflow (RPI)
+Use discovery, research, plan, implement and review skills selectively. Resolve trusted instructions and actual applicable rules before work. For clearly scoped, localized, reversible low-risk work, execute and verify directly with labeled self-review. For other work or uncertainty, obtain approval of a concise plan before implementation and independent review of the actual final scope before completion. Stop affected work on missing mandatory guidance or unresolved mandatory conflicts. Preserve user changes and configured quality checks.
 
-Use the installed `discovery`, `research`, `plan`, `implement` and `review` skills when applicable or explicitly requested. Use actual skill paths and existing host conventions. Resolve trusted project instructions, governing engineering package/profile, phase-specific and task-relevant rules before each phase. Do not duplicate rules inside skills; consult relevant knowledge selectively. If a declared mandatory rule is missing or conflicts, report it and stop affected work. Preserve approved project architecture.
+After approval continue in scope, including correction and verification; stop on repeated no-progress failures, material scope or authority changes, unsafe operations or host denial. Reuse an independent reviewer for follow-up when appropriate, and use fresh independence for material change or when required. Keep one concise task record with scope, rules, approval, changes, checks and review; usage metrics are optional. Explicit `$rpi-orchestrate` enables coordinated execution; phase skills otherwise remain manual. Do not commit, push, merge or deploy without explicit authorization.
 
-- Discovery: clarify material ambiguities only; ask focused questions; skip when requirements are clear.
-- Research: investigate facts and constraints without designing or changing application code.
-- Plan: preserve established architecture; assess greenfield or material changes; split work into small vertical, testable increments with acceptance and completion gates. Obtain explicit approval before nontrivial implementation or when required by policy.
-- Implement: follow approved scope, verify each phase before advancing, document evidence and escalate material deviations. Never weaken mandatory checks.
-- Review: inspect actual diff and evidence; prefer a fresh session; do not claim independent review in the implementation context. Report findings, do not edit source.
-
-Scale depth to risk. Trivial authorized changes may use a compact research/plan/verification sequence when project policy allows; never bypass mandatory security, approval, verification or review gates. Do not automatically chain skills or start an orchestration loop. Use the existing approved task-artifact location; otherwise use `.rpi/tasks/<task-id>/` (confirm repository conventions and retention). Keep requirements, research, plan, execution and review artifacts concise, version-aware and safe to share within authorized boundaries. Respect repository-specific phase extensions and quality commands. Do not commit, push, merge or deploy without explicit authorization.
-
-Explicit `$rpi-orchestrate` activates coordinated mode when installed; direct phase invocations remain manual. Preserve human approvals and independent review.
+Bound recovery by checking after each attempt for a concrete change in the failing condition; do not repeat the same ineffective approach or cycle through previously failed states. Stop when progress stalls, uncertainty prevents safe recovery, or a stricter host or project limit is reached. Preserve the relevant history on resume.

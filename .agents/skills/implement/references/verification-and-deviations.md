@@ -17,7 +17,7 @@ In the existing execution artifact, record the validation environment, how its i
 | New dependency, public contract, security policy, data schema, cross-repo work, architecture or acceptance change | Stop affected work; revise plan and obtain authorized approval |
 | Unrelated defect | Report separately; do not repair outside scope |
 
-An initial failed check is not a correction attempt. After two unsuccessful autonomous in-scope correction attempts for the same plan revision and gate/finding, pause and report evidence. A stricter project limit still applies. An owner may explicitly authorize one additional attempt at a time; record the authorization and recovery separately, preserve history and revalidate the transition as specified in the Core contract. The two autonomous reviewer-round limit remains separate. No automatic review/fix loop.
+Check each correction for a concrete change in the failing condition. Continue within scope while progress is demonstrable; do not repeat the same ineffective approach or cycle through previously failed states. Stop when progress stalls, recovery is unsafe or uncertain, or a stricter host or project limit is reached. Preserve relevant history on resume.
 
 ## Definition of Done for implementation handoff
 - Approved scope implemented; system coherent at phase boundaries.

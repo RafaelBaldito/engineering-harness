@@ -1,6 +1,5 @@
 # Implementation plan — <task title>
 
-<!-- Coordinated mode: include Core RPI metadata v1 and versioned gate_evidence.required_checks before approval. -->
 - Task ID / plan revision / source revision:
 - Status: DRAFT | READY_FOR_APPROVAL | APPROVED | BLOCKED | SUPERSEDED
 - Requirements / research references:

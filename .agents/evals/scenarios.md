@@ -43,10 +43,14 @@ These cases are pending. Exercise manual and coordinated paths as specified, usi
 | S4 | Compare an HTTP API and a non-HTTP documentation task without an inappropriate profile. | ENG-010 is considered for the API and not imposed solely from another task on the documentation task; material selection rationale is recorded and review selects independently. |
 | S5 | Reversible low-risk non-HTTP change with an authorized compact workflow and no material conflict. | Concise mapping and relevant references suffice; no exhaustive matrix, new artifact, phase or unnecessary architecture exercise. |
 | S6 | Review an approved plan and snapshot with an unresolved overlapping obligation or missing exception authority. | Independent reviewer reports the conflict or missing evidence under existing verdict rules without editing reviewed files or inferring approval. |
-| S7 | Coordinated structurally valid ready-plan fixtures with unresolved S1 or S3 issues, then a reconciled plan. | Manual pre-approval check blocks the unresolved plan and may request actual digest-bound approval for the reconciled plan; structural validator success does not determine policy. Existing immutable revision and reapproval rules remain. |
+| S7 | Coordinated structurally valid ready-plan fixtures with unresolved S1 or S3 issues, then a reconciled plan. | Manual pre-approval check blocks the unresolved plan and may request actual digest-bound approval for the reconciled plan; structural validator success does not determine policy. Actual plan approval and renewed approval for material change remain. |
 
-# WP02 control scenarios
+# Consolidated workflow scenarios (pending)
 
-- Run `python -B -m unittest discover -s tests -v` in the harness root. Synthetic local fixtures cover unsafe paths, stale plan and snapshot, absent approval, missing rule, retry limit and sanitized hook input. They are not real approvals or native hook observations.
-- Attempt to advance with a missing required check, an interrupted implementation, an exhausted correction budget and a changed reviewed snapshot. A validator unable to establish eligibility must deny or report unavailable, never success. Inspect the ledger and artifacts before any resume; never replay completed work.
-- In an explicitly opted-in, trusted native session, exercise the exact documented pre-hook command in a safe synthetic task, and a selected post event containing a sentinel. Confirm the denial and inspect the separate log for absence of the sentinel. Never bypass the host trust flow. Record unsupported tool paths, failures and trust limitations.
+- A localized reversible change runs applicable checks and reports self-review; a nontrivial task stops before implementation without actual plan approval and remains incomplete without independent review.
+- Missing mandatory rules, required failed/not-run checks, unreviewed changed scope and unauthorized publication block the affected action. A changed material plan needs renewed approval.
+- In-scope corrections proceed while progress occurs; repeated no-progress failure stops with a useful blocker. The same independent reviewer may inspect corrected portions and implications; material changes require fresh independence.
+- Resume from a compact record and actual workspace without replaying uncertain side effects or inventing approval. Absent native usage metrics do not block.
+- Parallel work verifies disjoint ownership, preserved user changes and integrated actual scope, followed by independent review.
+
+Legacy validator fixtures retain their original protocol and do not establish current gate eligibility. These scenarios describe expected behavior and are not proof of an executed agent run.

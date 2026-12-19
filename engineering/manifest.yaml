@@ -14,7 +14,7 @@ hash_note: manifest.yaml lists itself without a hash to avoid circularity. All o
 files:
 - path: CHANGELOG.md
   kind: support
-  sha256: 0291794b9915b1119d4060a8c521ac29101bfd120436e261c370fed76c8bffd2
+  sha256: 5f7306acd0232abeb496ae3484888de92e539783b338e5cb2d003a44a9a77412
 - path: README.md
   kind: support
   sha256: db2729ad6d2105275600c5ea9326346339d7c7d3542468dc6c761a9c935725a2
@@ -69,7 +69,7 @@ files:
   sha256: 398988b0d715ee0da76a80046d07bd35b4d46e415f7839f8054d6f55451aa561
 - path: rule-index.md
   kind: support
-  sha256: a7f951985cdef08cd9c76f6286f35ee9641059180d105ad439cc970955edba9f
+  sha256: d90d73a4287bb1c1cf8f563d498b74a14a7c8e8e62b2039234ec02fb45353f18
 - path: rule-precedence.md
   kind: support
   sha256: 3651ea8b893f6a74aa1cf73fcf02f3b66309f562d8913d72ff21dca682aa29a7
@@ -194,7 +194,7 @@ files:
   sha256: e6411acbcf7ff4269bd1f6fb97572d8900aa616a9f51e5f9edf75a98d4390ed7
 - path: templates/AGENTS.project.md
   kind: support
-  sha256: e64a9d38db139026aeddae5f4ca3819127f550d9809b67f8c6b5cb943cffe5b3
+  sha256: 6479e51447d991badc5a5461f118fd22bf341c7a6f9408554ced1124b94e1a82
 - path: templates/architecture-decision-template.md
   kind: support
   sha256: 026eddef4b8dfdaeead971f2ce0e030751a0033d76305baa015ba45e6d347041

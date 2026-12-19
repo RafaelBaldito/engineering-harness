@@ -27,4 +27,4 @@
 
 Use existing `pyproject.toml`, CI and documented commands. If provided, read `docs/engineering/quality-gates.yaml` as a declarative command reference; never install missing tools or change gate settings without approval. Record exact command results and blockers.
 
-Resolve applicable rules according to the package profile/index and task. Report rule IDs, package version, architecture decisions, acceptance criteria and evidence in RPI artifacts. Preserve existing skills and approval gates. Resolve mandatory conflicts before affected implementation.
+Resolve applicable rules according to the package profile/index and task. Report rule IDs, package version, architecture decisions, acceptance criteria and evidence in the existing task record. Preserve existing skills and approval gates. Resolve mandatory conflicts before affected implementation.

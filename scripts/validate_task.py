@@ -498,7 +498,7 @@ def validate(project, task_id, target, extra_rules, artifact=None, rules_resolve
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Legacy task protocol validator only; structural checks do not authorize actions or establish quality.")
     parser.add_argument("--project-root", required=True, type=Path)
     parser.add_argument("--task-id", required=True)
     parser.add_argument("--transition", required=True)
@@ -518,7 +518,7 @@ def main():
     except (Unavailable, OSError, UnicodeError, ValueError, TypeError, KeyError) as exc:
         print("UNAVAILABLE:", str(exc))
         return 2
-    print("Structurally eligible from supplied evidence; authorization, rule-reading and review quality require independent human checks")
+    print("Legacy protocol only: structurally eligible from supplied evidence; this does not authorize actions or establish rule-reading or review quality")
     return 0
 
 

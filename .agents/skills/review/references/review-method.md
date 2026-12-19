@@ -23,4 +23,4 @@ Good finding: MAJOR — `CompleteRequest.execute` updates status without verifyi
 Good clean review: no confirmed defects; all required checks satisfied, list residual limits and inspected scope. Bad: fabricate a finding to appear thorough.
 
 ## Re-review
-Verify fixed findings against the new diff and rerun affected checks. Check the rest of the changed scope for regressions. Do not automatically start repair loops; repeated failures need owner direction. Never reuse an old approval for a changed snapshot.
+Verify fixed findings against the new diff and rerun affected checks. Check the rest of the changed scope for regressions. Correct in-scope findings while progress is demonstrable; stop repeated no-progress failures. The same independent reviewer may inspect changed portions and implications; use a fresh reviewer for material changes, lost independence or when policy requires. An old verdict never covers unreviewed changes.

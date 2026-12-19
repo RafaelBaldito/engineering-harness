@@ -24,5 +24,4 @@ No application changes, dependency installations, external writes or architectur
 ## Exit
 `READY` when enough evidence exists to plan safely; `PARTIAL` for explicitly bounded unknowns; `BLOCKED` when missing facts make planning unsafe. Summarize evidence, rule IDs, relevant files, constraints and questions. Preserve source revision and note uncommitted state so the next session can detect drift.
 
-## Coordinated mode
-When delegated by an explicitly invoked `rpi-orchestrate`, perform only the assigned phase and return the artifact and status to the coordinator. The coordinator alone decides the next eligible transition; all approval and review boundaries remain in force. Direct invocation remains manual.
+When delegated, return concise results to the coordinator. Direct invocation remains manual. Use one existing task record; separate phase artifacts and metadata are optional.

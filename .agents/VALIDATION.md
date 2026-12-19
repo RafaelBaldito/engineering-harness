@@ -1,3 +1,5 @@
+> Historical validation below describes earlier versions; it does not establish validation of the consolidated workflow. See the current task record for new results.
+
 # Validation — v1.0.0
 
 ## Public distribution review
