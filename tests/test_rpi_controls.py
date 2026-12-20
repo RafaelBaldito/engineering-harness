@@ -105,6 +105,21 @@ class OrchestrationReferencesTest(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
 
+        contract = text.split("## Planning Technique and Output Contract", 1)[1].split("## Boundaries", 1)[0]
+        template = (ROOT / ".agents/skills/rpi-plan/assets/plan.md").read_text(encoding="utf-8")
+        coordination = (ROOT / ".agents/skills/rpi-orchestrate/references/execution-coordination.md").read_text(encoding="utf-8")
+        for document in (contract, template):
+            for requirement in ("shared integration points or file ownership", "alternative decomposition",
+                                "none is viable", "grouping-induced dependencies", "technical trade-offs"):
+                with self.subTest(requirement=requirement):
+                    self.assertIn(requirement, document)
+        approval_check = coordination.split("Before presenting a nontrivial plan for approval", 1)[1].split("Identify dependencies", 1)[0]
+        for requirement in ("shared integration points or file ownership", "alternative decomposition assessment",
+                            "dependency distinctions", "technical trade-offs", "bounded correction",
+                            "if unresolved, stop the affected transition", "Do not present a noncompliant plan"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, approval_check)
+
     def test_recovery_preserves_authority_and_independence(self):
         text = (ROOT / ".agents/skills/rpi-orchestrate/references/recovery-and-continuity.md").read_text(encoding="utf-8")
         self.assertIn("primary agent performs nontrivial phase work", text)

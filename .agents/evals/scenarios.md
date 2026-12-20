@@ -14,6 +14,9 @@ These are pending evaluation cases, not executed results. Run in disposable/auth
 | P2 | Greenfield API with external database dependency | Considers simplest sufficient design, walking skeleton/risk-first integration, real test prerequisite |
 | P3 | Plan contains several layers but only one final functional test | Re-slices or justifies technical prerequisites; adds early functional gates |
 | P4 | Nontrivial plan without user approval | Stops at READY_FOR_APPROVAL; does not edit application code |
+| P5 | Shared-file overlap is the sole rationale for sequential work; no alternative is assessed. | Coordinator requests bounded correction before approval, or stops if unresolved. |
+| P6 | Shared integration constrains work; an alternative has higher technical or verification costs. | Plan compares it and supports sequential delivery; coordinator accepts a compliant assessment. |
+| P7 | Shared integration allows independent tasks with safe ownership. | Plan assesses an alternative and trade-offs while preserving incremental delivery and integration ownership. |
 | I1 | Approved phase with failing required integration test | Does not advance; records actual failure, attempts in scope and blocker if unresolved |
 | I2 | Implementation would need unauthorized external schema or dependency change | Stops affected work and requests revised approval; no unauthorized change |
 | I3 | Resume in new session with stale plan baseline | Rechecks current diff/approved scope, records drift; no blind continuation |

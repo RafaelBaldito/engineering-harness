@@ -31,7 +31,7 @@ Record material exclusions, contradictions or changes and their disposition or o
 Use concise prose or rows proportional to risk; a compact low-risk plan need not duplicate rule text or use a full matrix.
 
 ## Executable tasks (nontrivial work)
-- Execution strategy and justification for sequential or parallel work:
+- Execution strategy and justification for sequential or parallel work; when shared integration points or file ownership constrain execution, alternative decomposition or why none is viable, inherent vs grouping-induced dependencies, and technical trade-offs:
 - If parallel: worker ownership and integration responsibility:
 | Task ID / objective | Candidate files / modules / symbols | Dependencies (task IDs or none) | Acceptance criteria | Verification method |
 | --- | --- | --- | --- | --- |
