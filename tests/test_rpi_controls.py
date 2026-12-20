@@ -45,8 +45,67 @@ class SkillRoutingTest(unittest.TestCase):
             self.assertIn(role, guidance)
             for skill in skills:
                 self.assertIn(skill, config["developer_instructions"])
+        all_guidance = guidance + "\n" + "\n".join(
+            p.read_text(encoding="utf-8")
+            for p in (ROOT / ".agents/skills/rpi-orchestrate/references").glob("*.md")
+        )
         for phrase in ("Multiple instances of the same specialized role", "authorized fallback", "record the reason", "independent review remains required"):
-            self.assertIn(phrase, guidance)
+            self.assertIn(phrase, all_guidance)
+
+
+class OrchestrationReferencesTest(unittest.TestCase):
+    """Static checks of shipped guidance, not proof of agent behavior."""
+
+    def test_local_resources_are_resolvable_and_discoverable(self):
+        skill_dir = ROOT / ".agents/skills/rpi-orchestrate"
+        main = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        links = re.findall(r"\[[^]]+\]\(([^)#]+)(?:#[^)]*)?\)", main)
+        resources = {link for link in links if link.startswith(("references/", "assets/"))}
+        self.assertTrue(resources, "progressive guidance must be discoverable")
+        for resource in resources:
+            with self.subTest(resource=resource):
+                self.assertTrue((skill_dir / resource).is_file())
+                # Every entry point should tell the reader why/when to open it.
+                line = next(line for line in main.splitlines() if f"({resource})" in line)
+                self.assertRegex(line.lower(), r"\b(when|for|before|if|during)\b")
+        for folder in ("references", "assets"):
+            for path in (skill_dir / folder).glob("*.md"):
+                with self.subTest(path=path):
+                    self.assertIn(path.relative_to(skill_dir).as_posix(), resources)
+
+    def test_routing_associates_roles_skills_and_invocation(self):
+        text = (ROOT / ".agents/skills/rpi-orchestrate/references/delegation-and-handoff.md").read_text(encoding="utf-8")
+        for role, skill in (("rpi-researcher", "rpi-discovery"), ("rpi-researcher", "rpi-research"),
+                            ("rpi-planner", "rpi-plan"), ("rpi-implementer", "rpi-implement"),
+                            ("rpi-reviewer", "rpi-review")):
+            with self.subTest(role=role, skill=skill):
+                self.assertRegex(text, rf"(?m)^\|[^\n]*`{role}`[^\n]*`{skill}`[^\n]*\|")
+        self.assertIn("does not establish invocation", text)
+        self.assertIn("confirm it did so", text)
+        self.assertIn("No additional logging protocol is required", text)
+
+    def test_handoff_and_plan_contract_are_checked_before_approval(self):
+        base = ROOT / ".agents/skills/rpi-orchestrate/references"
+        handoff = (base / "delegation-and-handoff.md").read_text(encoding="utf-8")
+        coordination = (base / "execution-coordination.md").read_text(encoding="utf-8")
+        for requirement in ("original request", "ownership", "trusted instructions", "acceptance criteria",
+                            "complete deliverable", "incomplete", "missing information"):
+            self.assertIn(requirement, handoff)
+        for requirement in ("actual complete deliverable", "applicable phase skill", "bounded correction",
+                            "Before presenting a nontrivial plan for approval", "output contract",
+                            "Do not present a noncompliant plan for approval"):
+            self.assertIn(requirement, coordination)
+
+    def test_recovery_preserves_authority_and_independence(self):
+        text = (ROOT / ".agents/skills/rpi-orchestrate/references/recovery-and-continuity.md").read_text(encoding="utf-8")
+        self.assertIn("primary agent performs nontrivial phase work", text)
+        self.assertIn("invoke and follow the applicable phase skill", text)
+        coordination = (ROOT / ".agents/skills/rpi-orchestrate/references/execution-coordination.md").read_text(encoding="utf-8")
+        self.assertIn("Serialize shared task record updates or have the designated integration owner integrate them", coordination)
+        for requirement in ("failed execution strategy", "permitted alternative execution path", "concrete progress",
+                            "end the failing attempt or strategy when progress stalls", "materially different safe and authorized execution path", "mandatory approval", "independent review",
+                            "review remains incomplete", "Continue independent authorized work"):
+            self.assertIn(requirement, text)
 
 
 class ControlsTest(unittest.TestCase):

@@ -1,0 +1,9 @@
+# Execution coordination
+
+Consult before advancing delegated work and when coordinating dependencies, parallel work or integration. Read the applicable phase skill as the authority for its inputs, workflow, output contract, boundaries and exit status. Check the actual complete deliverable against that contract, the request, applicable rules and approved scope; a concise agent summary or role selection is not sufficient evidence. Resolve missing, inconsistent or noncompliant content with bounded correction before advancing. If unresolved, stop the affected transition and report what is missing.
+
+Before presenting a nontrivial plan for approval, inspect the full plan against `rpi-plan` and its output contract, including each task and plan-level requirements, material decisions, readiness and gates. Do not present a noncompliant plan for approval. Distinguish readiness from actual user approval; do not infer approval. A material plan change requires renewed approval.
+
+Identify dependencies and delegate only ready work. Multiple instances of the same specialized role may work in parallel when dependencies justify it and ownership boundaries are safe. For parallel work use disjoint ownership, a designated integration owner, and verified workspaces and baselines; serialize overlaps and preserve user changes. Serialize shared task record updates or have the designated integration owner integrate them. Worktrees are not security boundaries. If safe parallel coordination is unavailable, proceed sequentially. Inspect tracked, untracked and deleted changes; verify the integrated final scope and obtain independent review when required.
+
+The coordinator checks completeness and integration without replacing specialist analysis or the reviewer's independent judgment. Required failed, blocked or unrun checks prevent completion. Unreviewed changes invalidate affected review coverage.
