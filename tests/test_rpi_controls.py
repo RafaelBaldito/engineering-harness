@@ -153,6 +153,23 @@ class OrchestrationReferencesTest(unittest.TestCase):
         self.assertIn("Do not infer that independent work must wait solely because it later shares an integration point", coordination)
         self.assertIn("proceed sequentially", coordination)
 
+        for requirement in ("reusable specializations", "execution instances", "host capacity", "task ownership",
+                            "role definition or count alone", "established host capabilities", "explicit restrictions",
+                            "observed availability", "unknown capacity as uncertainty"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+        for requirement in ("Configured roles are reusable specializations", "does not establish execution-instance count",
+                            "established host capabilities", "explicit restrictions", "observed availability",
+                            "unknown capacity as uncertainty"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, assessment)
+        self.assertIn("Insufficient capacity rationale", assessment)
+        self.assertIn("Only one implementer role is configured", assessment)
+        for requirement in ("capacity-based strategy constraint", "established host capabilities", "explicit restrictions",
+                            "observed availability", "reusable specialization", "role count alone", "unknown capacity"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, coordination)
+
         examples_path = ROOT / ".agents/skills/rpi-plan/references/strategy-assessment.md"
         examples = examples_path.read_text(encoding="utf-8")
         for heading in ("Sequential, justified", "Parallel, justified", "Hybrid, justified", "Insufficient"):
