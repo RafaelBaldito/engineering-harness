@@ -20,6 +20,35 @@ validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
 
 
+class SkillRoutingTest(unittest.TestCase):
+    def test_skill_names_match_directories(self):
+        names = ("rpi-discovery", "rpi-research", "rpi-plan", "rpi-implement", "rpi-review", "rpi-orchestrate", "rpi-retrospective")
+        for name in names:
+            with self.subTest(name=name):
+                text = (ROOT / ".agents" / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(f"---\nname: {name}\n"))
+        for old in ("discovery", "research", "plan", "implement", "review"):
+            self.assertFalse((ROOT / ".agents" / "skills" / old).exists())
+
+    def test_specialized_roles_and_routing(self):
+        import tomllib
+        roles = {"rpi-researcher": ("low", ("rpi-discovery", "rpi-research")),
+                 "rpi-planner": ("medium", ("rpi-plan",)),
+                 "rpi-implementer": ("low", ("rpi-implement",)),
+                 "rpi-reviewer": ("medium", ("rpi-review",))}
+        guidance = (ROOT / ".agents/skills/rpi-orchestrate/SKILL.md").read_text(encoding="utf-8")
+        for role, (effort, skills) in roles.items():
+            config = tomllib.loads((ROOT / ".codex/agents" / (role + ".toml")).read_text(encoding="utf-8"))
+            self.assertEqual(config["name"], role)
+            self.assertEqual(config["model"], "gpt-6-luna")
+            self.assertEqual(config["model_reasoning_effort"], effort)
+            self.assertIn(role, guidance)
+            for skill in skills:
+                self.assertIn(skill, config["developer_instructions"])
+        for phrase in ("Multiple instances of the same specialized role", "authorized fallback", "record the reason", "independent review remains required"):
+            self.assertIn(phrase, guidance)
+
+
 class ControlsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

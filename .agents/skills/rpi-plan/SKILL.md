@@ -1,5 +1,5 @@
 ---
-name: plan
+name: rpi-plan
 description: Design an implementation plan from requirements and research. Use for technical planning, architecture decisions, feature design, or phased delivery with testable increments; do not implement.
 ---
 

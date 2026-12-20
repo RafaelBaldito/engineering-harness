@@ -1,5 +1,5 @@
 ---
-name: implement
+name: rpi-implement
 description: Execute an approved engineering plan in verified increments. Use for coding, implementation, bug fixes, or correcting confirmed review findings; honor scope, approval, and phase gates.
 ---
 

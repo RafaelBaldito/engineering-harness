@@ -1,5 +1,5 @@
 ---
-name: discovery
+name: rpi-discovery
 description: Clarify ambiguous engineering requests and define requirements. Use for discovery, brainstorming, unclear scope, greenfield goals, or missing acceptance criteria; do not design or implement.
 ---
 

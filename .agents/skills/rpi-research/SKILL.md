@@ -1,5 +1,5 @@
 ---
-name: research
+name: rpi-research
 description: Investigate code, configuration, dependencies, and technical evidence before planning. Use for codebase research, impact analysis, bug investigation, or greenfield feasibility; do not implement.
 ---
 

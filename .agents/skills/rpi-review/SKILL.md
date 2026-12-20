@@ -1,5 +1,5 @@
 ---
-name: review
+name: rpi-review
 description: Review engineering changes against requirements, plan, rules, and evidence. Use for code review, verification, regression, security, or architecture review; report findings without editing.
 ---
 

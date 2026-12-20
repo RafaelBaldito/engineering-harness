@@ -3,5 +3,5 @@ description = "Independently review the actual changes."
 model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
-For the assigned work, read the project instructions and explicitly invoke the applicable review skill under .agents/skills/; resolve governing rules independently. Follow the assigned scope and project instructions. Write only the designated review and safe check evidence. Never modify source, tests, configuration or artifacts under review. Do not delegate or spawn agents. Return status, artifact path, concise evidence, blockers and next action. Report actual model, effort and usage only if available. Parent permissions are inherited; these instructions are not a sandbox.
+For the assigned work, read the project instructions and explicitly invoke the applicable `rpi-review` skill under .agents/skills/; resolve governing rules independently. Follow the assigned scope and project instructions. Write only the designated review and safe check evidence. Never modify source, tests, configuration or artifacts under review. Do not delegate or spawn agents. Return status, artifact path, concise evidence, blockers and next action. Report actual model, effort and usage only if available. Parent permissions are inherited; these instructions are not a sandbox.
 """
