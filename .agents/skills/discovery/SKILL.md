@@ -24,6 +24,6 @@ Original user request, supplied documents, trusted project instructions and avai
 - Do not expose sensitive inputs in artifacts or send them to unauthorized external tools.
 
 ## Exit
-`READY` when problem, scope, observable acceptance and material business constraints are clear enough for Research; otherwise `NEEDS_INPUT`. Deferred technical questions may travel with the brief. Record source pointers and uncertainty. Hand off the brief, not the conversation transcript. Do not automatically run the next skill.
+`READY` when problem, scope, observable acceptance and material business constraints are clear enough for Research; otherwise `NEEDS_INPUT`. Deferred technical questions may travel with the brief. Record source pointers and uncertainty. Hand off the brief, not the conversation transcript. Continue authorized work as appropriate.
 
-When delegated, return concise results to the coordinator. Direct invocation remains manual. Use one existing task record; separate phase artifacts and metadata are optional.
+Invoke this skill when its work is applicable under project instructions; skip it when the work does not require it. When delegated, return concise results to the coordinator. Use one existing task record; separate phase artifacts and metadata are optional.

@@ -30,6 +30,12 @@ Record material exclusions, contradictions or changes and their disposition or o
 
 Use concise prose or rows proportional to risk; a compact low-risk plan need not duplicate rule text or use a full matrix.
 
+## Executable tasks (nontrivial work)
+- Execution strategy and justification for sequential or parallel work:
+- If parallel: worker ownership and integration responsibility:
+| Task ID / objective | Candidate files / modules / symbols | Dependencies (task IDs or none) | Acceptance criteria | Verification method |
+| --- | --- | --- | --- | --- |
+
 ## Phase P1 — <vertical outcome or justified risk reduction>
 - Objective and value:
 - Dependencies / prerequisites:

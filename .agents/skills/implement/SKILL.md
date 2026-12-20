@@ -16,7 +16,7 @@ Original requirements, approved plan or authorized compact scope, actual codebas
 2. For the next authorized phase, inspect relevant code/tests and establish baseline evidence where useful. Follow project patterns if compliant. Implement the smallest coherent change; add behavior-focused regression tests and failure checks with the code. For debugging or fix findings, reproduce the problem where feasible before changing behavior.
 3. Execute phase checks in the authorized environment. Record exact commands/procedures, exit codes or manual observations, expected/actual results and safe evidence pointers. Use [verification and deviations](references/verification-and-deviations.md) for gate status and escalation.
 4. Do not advance past a failed or blocked mandatory gate. Diagnose and correct in scope, rerun affected checks, and record evidence. If requirements, architecture, security, contracts, dependencies or external ownership must change materially, stop affected work and request revised approval. Never edit the plan silently.
-5. Update the existing task record with checks and results before handoff. Continue only within explicitly authorized scope; user may request one phase per session. Start a new session manually when context or risk warrants it; do not spawn an orchestrator.
+5. Update the existing task record with checks and results before handoff. Continue only within explicitly authorized scope; user may request one phase per session. Use native capabilities when permitted and useful.
 6. Before handoff, run configured relevant broader checks, inspect the actual diff including new files, map acceptance IDs to evidence, report remaining blockers and residual risks. Stop rather than loop on repeated no-progress failures. Obtain independent review for nontrivial work.
 
 ## Boundaries
@@ -25,4 +25,4 @@ No unauthorized commits, pushes, deployments, external repository edits, destruc
 ## Exit
 `IMPLEMENTED` only when all in-scope required phase and final gates pass with evidence, otherwise `PARTIAL` or `BLOCKED`. Report phase status, baseline and diff scope, tests, deviations, next action. `IMPLEMENTED` means ready for review, not independently approved or deployed.
 
-When delegated, return concise results to the coordinator. Direct invocation remains manual. Use one existing task record; separate phase artifacts and metadata are optional.
+Invoke this skill when its work is applicable under project instructions; skip it when the work does not require it. When delegated, return concise results to the coordinator. Use one existing task record; separate phase artifacts and metadata are optional.
