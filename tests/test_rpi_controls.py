@@ -96,6 +96,15 @@ class OrchestrationReferencesTest(unittest.TestCase):
                             "Do not present a noncompliant plan for approval"):
             self.assertIn(requirement, coordination)
 
+    def test_plan_guidance_analyzes_decomposition_and_execution_tradeoffs(self):
+        text = (ROOT / ".agents/skills/rpi-plan/SKILL.md").read_text(encoding="utf-8")
+        for requirement in ("dependencies inherent in the work", "created by grouping tasks",
+                            "shared integration points or file ownership", "coordination overhead",
+                            "incremental delivery and verification needs",
+                            "without requiring parallelism"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+
     def test_recovery_preserves_authority_and_independence(self):
         text = (ROOT / ".agents/skills/rpi-orchestrate/references/recovery-and-continuity.md").read_text(encoding="utf-8")
         self.assertIn("primary agent performs nontrivial phase work", text)
