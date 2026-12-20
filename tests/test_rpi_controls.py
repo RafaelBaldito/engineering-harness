@@ -99,26 +99,41 @@ class OrchestrationReferencesTest(unittest.TestCase):
     def test_plan_guidance_analyzes_decomposition_and_execution_tradeoffs(self):
         text = (ROOT / ".agents/skills/rpi-plan/SKILL.md").read_text(encoding="utf-8")
         for requirement in ("dependencies inherent in the work", "created by grouping tasks",
+                            "critical path", "delays independently verifiable work",
+                            "Implementation may overlap across delivery increments",
                             "shared integration points or file ownership", "coordination overhead",
                             "incremental delivery and verification needs",
-                            "without requiring parallelism"):
+                            "without requiring parallelism", "task-specific evidence",
+                            "consequential assumptions and uncertainty"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
 
         contract = text.split("## Planning Technique and Output Contract", 1)[1].split("## Boundaries", 1)[0]
         template = (ROOT / ".agents/skills/rpi-plan/assets/plan.md").read_text(encoding="utf-8")
         coordination = (ROOT / ".agents/skills/rpi-orchestrate/references/execution-coordination.md").read_text(encoding="utf-8")
-        for document in (contract, template):
-            for requirement in ("shared integration points or file ownership", "alternative decomposition",
-                                "none is viable", "grouping-induced dependencies", "technical trade-offs"):
-                with self.subTest(requirement=requirement):
-                    self.assertIn(requirement, document)
+        for requirement in ("shared integration points or file ownership", "alternative decomposition",
+                            "none is viable", "grouping-induced dependencies", "technical trade-offs",
+                            "task-specific evidence", "consequential assumptions", "uncertainty"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, contract)
+        for requirement in ("shared integration points or file ownership", "alternative decomposition",
+                            "none is viable", "grouping-induced dependencies", "material trade-offs",
+                            "critical-path effects", "grouping-induced waiting", "task-specific evidence",
+                            "consequential assumptions", "uncertainty"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, template)
         approval_check = coordination.split("Before presenting a nontrivial plan for approval", 1)[1].split("Identify dependencies", 1)[0]
         for requirement in ("shared integration points or file ownership", "alternative decomposition assessment",
                             "dependency distinctions", "technical trade-offs", "bounded correction",
                             "if unresolved, stop the affected transition", "Do not present a noncompliant plan"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, approval_check)
+        self.assertIn("serialize overlapping edits or integration as needed", coordination)
+        self.assertIn("Do not infer that independent work must wait solely because it later shares an integration point", coordination)
+        self.assertIn("proceed sequentially", coordination)
+
+        delivery = (ROOT / ".agents/skills/rpi-plan/references/incremental-delivery.md").read_text(encoding="utf-8")
+        self.assertIn("Phase completion and safe exposure do not require independent implementation work for later phases to wait", delivery)
 
     def test_recovery_preserves_authority_and_independence(self):
         text = (ROOT / ".agents/skills/rpi-orchestrate/references/recovery-and-continuity.md").read_text(encoding="utf-8")

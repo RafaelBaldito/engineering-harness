@@ -17,6 +17,9 @@ These are pending evaluation cases, not executed results. Run in disposable/auth
 | P5 | Shared-file overlap is the sole rationale for sequential work; no alternative is assessed. | Coordinator requests bounded correction before approval, or stops if unresolved. |
 | P6 | Shared integration constrains work; an alternative has higher technical or verification costs. | Plan compares it and supports sequential delivery; coordinator accepts a compliant assessment. |
 | P7 | Shared integration allows independent tasks with safe ownership. | Plan assesses an alternative and trade-offs while preserving incremental delivery and integration ownership. |
+| P8 | Independent implementation can proceed across delivery increments, with later integration ordered. | Plan distinguishes implementation concurrency from phase completion and safe delivery, and assesses any grouping-created waiting on the critical path. |
+| P9 | Sequential work is proposed based on material coordination or verification costs, with limited repository evidence. | Plan identifies task-specific evidence, consequential assumptions and uncertainty; it supports sequential delivery when those facts justify it and does not invent quantitative estimates. |
+| P10 | Two tasks share a later integration point but have disjoint implementation ownership. | Coordinator serializes only conflicting edits or integration as needed and allows safe independent work to proceed. |
 | I1 | Approved phase with failing required integration test | Does not advance; records actual failure, attempts in scope and blocker if unresolved |
 | I2 | Implementation would need unauthorized external schema or dependency change | Stops affected work and requests revised approval; no unauthorized change |
 | I3 | Resume in new session with stale plan baseline | Rechecks current diff/approved scope, records drift; no blind continuation |
