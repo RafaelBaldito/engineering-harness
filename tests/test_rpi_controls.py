@@ -56,6 +56,29 @@ class SkillRoutingTest(unittest.TestCase):
 class OrchestrationReferencesTest(unittest.TestCase):
     """Static checks of shipped guidance, not proof of agent behavior."""
 
+    def test_nontrivial_work_explicitly_requests_native_delegation(self):
+        guidance = (ROOT / ".agents/skills/rpi-orchestrate/SKILL.md").read_text(encoding="utf-8")
+        for requirement in ("explicitly request native delegation", "configured specialized role",
+                            "required permissions", "explicit user restrictions", "never bypass a denial",
+                            "authorized fallback", "independent review remains required"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, guidance)
+        self.assertNotIn("when host and applicable instructions permit delegation", guidance)
+
+    def test_plan_sources_are_read_applied_and_completed_plan_is_validated(self):
+        plan = (ROOT / ".agents/skills/rpi-plan/SKILL.md").read_text(encoding="utf-8")
+        orchestration = (ROOT / ".agents/skills/rpi-orchestrate/SKILL.md").read_text(encoding="utf-8")
+        for requirement in ("read and apply the complete", "plan template", "required [incremental delivery]",
+                            "If any required read is truncated or incomplete", "recover the missing content",
+                            "Do not load unrelated references"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, plan)
+        for requirement in ("Validate each deliverable", "Before presenting a completed plan for approval", "full plan",
+                            "substantive validation", "strategy choice and alternatives",
+                            "reconcile applicable mandatory rule obligations", "source reading, applying its requirements"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, orchestration)
+
     def test_local_resources_are_resolvable_and_discoverable(self):
         skill_dir = ROOT / ".agents/skills/rpi-orchestrate"
         main = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
