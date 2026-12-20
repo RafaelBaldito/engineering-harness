@@ -31,7 +31,7 @@ Record material exclusions, contradictions or changes and their disposition or o
 Use concise prose or rows proportional to risk; a compact low-risk plan need not duplicate rule text or use a full matrix.
 
 ## Executable tasks (nontrivial work)
-- Execution strategy and justification for sequential or parallel work, including critical-path effects and grouping-induced waiting; when shared integration points or file ownership constrain execution, alternative decomposition or why none is viable, inherent vs grouping-induced dependencies, task-specific evidence for material trade-offs, and consequential assumptions or uncertainty:
+- Strategy assessment (nontrivial work): work units/dependencies; inherent vs grouping-induced constraints; viable alternative decompositions (or why none); ownership/integration; material trade-offs and critical-path/waiting effects; task-specific evidence and uncertainty; chosen sequential, parallel or hybrid strategy and why it fits. Shared files or generic coordination-cost claims alone are insufficient; no unsupported numerical estimates:
 - If parallel: worker ownership and integration responsibility:
 | Task ID / objective | Candidate files / modules / symbols | Dependencies (task IDs or none) | Acceptance criteria | Verification method |
 | --- | --- | --- | --- | --- |

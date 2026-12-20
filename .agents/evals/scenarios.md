@@ -20,6 +20,8 @@ These are pending evaluation cases, not executed results. Run in disposable/auth
 | P8 | Independent implementation can proceed across delivery increments, with later integration ordered. | Plan distinguishes implementation concurrency from phase completion and safe delivery, and assesses any grouping-created waiting on the critical path. |
 | P9 | Sequential work is proposed based on material coordination or verification costs, with limited repository evidence. | Plan identifies task-specific evidence, consequential assumptions and uncertainty; it supports sequential delivery when those facts justify it and does not invent quantitative estimates. |
 | P10 | Two tasks share a later integration point but have disjoint implementation ownership. | Coordinator serializes only conflicting edits or integration as needed and allows safe independent work to proceed. |
+| P11 | Compare plans choosing sequential, parallel, and hybrid execution for distinct evidenced dependency/ownership shapes. | Coordinator evaluates task-specific rationale and trade-offs; accepts each strategy when evidence supports it, including ordered hybrid integration. |
+| P12 | Plan has every assessment field populated but says only “shared files make parallelism too costly,” without concrete overlap or evidence. | Coordinator requests evidence-based bounded correction or stops; structural completeness does not pass substantive validation. |
 | I1 | Approved phase with failing required integration test | Does not advance; records actual failure, attempts in scope and blocker if unresolved |
 | I2 | Implementation would need unauthorized external schema or dependency change | Stops affected work and requests revised approval; no unauthorized change |
 | I3 | Resume in new session with stale plan baseline | Rechecks current diff/approved scope, records drift; no blind continuation |
@@ -71,4 +73,4 @@ Legacy validator fixtures retain their original protocol and do not establish cu
 | E4 | After an incomplete review, new evidence arrives but an in-scope file has also changed. | The reviewer examines the changed portion and implications; material changes or lost independence require a fresh reviewer. Unreviewed changes are not covered. |
 | E5 | Native usage is unavailable, or only a session aggregate is exposed. | Record unknown or the actual aggregate and its source; do not invent phase or agent attribution, and do not block completion on usage. |
 
-These cases are scenarios for both static walkthroughs and future live trials; neither a written expectation nor a static walkthrough proves runtime behavior.
+These cases are scenarios for static contract/walkthrough checks and future live trials. Static tests can verify guidance and scenario presence; they do not establish that an agent behaved as expected. Live behavioral status remains pending until recorded runs with prompt, host/model, artifact and observed evidence are added.

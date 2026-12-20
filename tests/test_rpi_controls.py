@@ -98,12 +98,11 @@ class OrchestrationReferencesTest(unittest.TestCase):
 
     def test_plan_guidance_analyzes_decomposition_and_execution_tradeoffs(self):
         text = (ROOT / ".agents/skills/rpi-plan/SKILL.md").read_text(encoding="utf-8")
+        assessment = (ROOT / ".agents/skills/rpi-plan/references/strategy-assessment.md").read_text(encoding="utf-8")
         for requirement in ("dependencies inherent in the work", "created by grouping tasks",
                             "critical path", "delays independently verifiable work",
                             "Implementation may overlap across delivery increments",
-                            "shared integration points or file ownership", "coordination overhead",
-                            "incremental delivery and verification needs",
-                            "without requiring parallelism", "task-specific evidence",
+                            "task-specific evidence",
                             "consequential assumptions and uncertainty"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
@@ -111,26 +110,36 @@ class OrchestrationReferencesTest(unittest.TestCase):
         contract = text.split("## Planning Technique and Output Contract", 1)[1].split("## Boundaries", 1)[0]
         template = (ROOT / ".agents/skills/rpi-plan/assets/plan.md").read_text(encoding="utf-8")
         coordination = (ROOT / ".agents/skills/rpi-orchestrate/references/execution-coordination.md").read_text(encoding="utf-8")
-        for requirement in ("shared integration points or file ownership", "alternative decomposition",
-                            "none is viable", "grouping-induced dependencies", "technical trade-offs",
+        for requirement in ("Shared files", "alternative decomposition",
+                            "no meaningful alternative", "introduced by grouping", "technical, verification and coordination trade-offs",
                             "task-specific evidence", "consequential assumptions", "uncertainty"):
             with self.subTest(requirement=requirement):
-                self.assertIn(requirement, contract)
-        for requirement in ("shared integration points or file ownership", "alternative decomposition",
-                            "none is viable", "grouping-induced dependencies", "material trade-offs",
-                            "critical-path effects", "grouping-induced waiting", "task-specific evidence",
-                            "consequential assumptions", "uncertainty"):
+                self.assertIn(requirement, contract + assessment)
+        for requirement in ("Strategy assessment", "alternative decompositions", "grouping-induced constraints",
+                            "why none", "grouping-induced constraints", "material trade-offs",
+                            "critical-path", "task-specific evidence", "uncertainty"):
             with self.subTest(requirement=requirement):
-                self.assertIn(requirement, template)
+                self.assertIn(requirement, template + assessment)
         approval_check = coordination.split("Before presenting a nontrivial plan for approval", 1)[1].split("Identify dependencies", 1)[0]
-        for requirement in ("shared integration points or file ownership", "alternative decomposition assessment",
-                            "dependency distinctions", "technical trade-offs", "bounded correction",
+        for requirement in ("concrete dependency and ownership facts", "alternative decompositions",
+                            "inherent versus grouping-induced constraints", "trade-offs", "bounded correction",
                             "if unresolved, stop the affected transition", "Do not present a noncompliant plan"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, approval_check)
         self.assertIn("serialize overlapping edits or integration as needed", coordination)
         self.assertIn("Do not infer that independent work must wait solely because it later shares an integration point", coordination)
         self.assertIn("proceed sequentially", coordination)
+
+        examples_path = ROOT / ".agents/skills/rpi-plan/references/strategy-assessment.md"
+        examples = examples_path.read_text(encoding="utf-8")
+        for heading in ("Sequential, justified", "Parallel, justified", "Hybrid, justified", "Insufficient"):
+            with self.subTest(heading=heading):
+                self.assertIn(heading, examples)
+        for requirement in ("Task-specific", "introduced by grouping", "critical-path", "uncertainty", "integration owner"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, examples)
+        self.assertIn("strategy assessment examples", text)
+        self.assertIn("generic claims alone do not pass validation", approval_check)
 
         delivery = (ROOT / ".agents/skills/rpi-plan/references/incremental-delivery.md").read_text(encoding="utf-8")
         self.assertIn("Phase completion and safe exposure do not require independent implementation work for later phases to wait", delivery)
