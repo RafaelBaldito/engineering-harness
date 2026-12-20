@@ -1,10 +1,12 @@
+> The RC2 backlog and WP05 directions below are historical. Current setup is [manual installation](.agents/README.md), with native coordination and selective rule loading as described in [AGENTS.md](AGENTS.md). Legacy helpers remain for existing tasks. Target-host discovery and end-to-end simple and complex task behavior remain unverified; retain unresolved requirements for future assessment.
+
 # Engineering Harness backlog
 
 This is the planning reference for the existing backlog, alongside [ROADMAP.md](ROADMAP.md). The B01–B23 labels below are historical discussion references supplied by the owner, **not automatically approved definitions**. Where repository records define a narrower scope, that scope controls the historical disposition; other mappings are provisional. Status reflects RC2 and the accepted, limited post-RC2 WP04 work, not a release verdict.
 
 **Priority:** Validate unresolved acceptance criteria only when relevant and pursue further improvements when supported by demonstrated need. The [WP04 task record](docs/design/v2/hardening/wp04-rc2.md) describes the accepted focused scope, checks, independent review and limits; live scenario trials were not run and native usage remained unknown.
 
-## Consumer integration direction
+## Historical consumer integration direction
 
 The owner-approved WP05 sequence is detailed in the [roadmap](ROADMAP.md) and [discovery](docs/design/v2/wp05-discovery.md): WP05.1 targets independently reproducible single-repository setup for v2.0.0 stable, subject to release acceptance; WP05.2 targets independent multi-repository coordination for provisional v2.1.0; WP05.3 considers lifecycle improvements informed by consumer experience. These are planning directions, not delivered capabilities or approved implementation plans. Existing historical backlog definitions and evidence below remain unchanged.
 
@@ -38,4 +40,4 @@ The owner-approved WP05 sequence is detailed in the [roadmap](ROADMAP.md) and [d
 
 [WP01 plan](docs/design/v2/hardening/wp01/plan.md) could not map B01/B02/B05/B08 to authoritative definitions; [WP01 completion](docs/design/v2/hardening/wp01/completion.md) defines B21–B23 as candidates. [WP01.1](docs/design/v2/hardening/wp01.1/completion.md), [WP02](docs/design/v2/hardening/wp02/completion.md) and [WP03](docs/design/v2/hardening/wp03/completion.md) record the scoped dispositions and remaining definition uncertainties. The original WP04 research and plans remain in the separate checkout and are not included in RC2; [the RC2 assessment](docs/design/v2/SIMPLIFICATION-REVIEW.md) preserves their limits and conflicting approval statements.
 
-The [current decisions](docs/design/v2/DECISIONS.md) supersede conflicting universal event/phase evidence, fixed budgets, fresh review for every change, mandatory usage and unconditional delivery-gate mechanics. The legacy validator and snapshot helper are retained for existing legacy tasks; optional hooks are narrow and are not security boundaries. Historical criteria and results remain intact; the [current criteria](docs/design/v2/ACCEPTANCE-CRITERIA.md) govern future assessment.
+The [historical RC2 decisions](docs/design/v2/DECISIONS.md) supersede conflicting universal event/phase evidence, fixed budgets, fresh review for every change, mandatory usage and unconditional delivery-gate mechanics. The legacy validator and snapshot helper are retained for existing legacy tasks; optional hooks are narrow and are not security boundaries. Historical criteria and results remain intact; the [RC2 criteria](docs/design/v2/ACCEPTANCE-CRITERIA.md) are historical inputs; assess their remaining applicability against the current implementation and release scope.
